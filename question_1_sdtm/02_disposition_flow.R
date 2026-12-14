@@ -6,7 +6,7 @@
 #   Counts are computed from ds.csv, not typed by hand.
 #
 # Inputs:
-#   - question_1_sdtm/ds.csv: DS dataset from 01_create_ds_domain_v3.R
+#   - question_1_sdtm/ds.csv: DS dataset from 01_create_ds_domain.R
 #     (read relative to the working directory, the project root)
 #
 # Outputs:
