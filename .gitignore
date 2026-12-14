@@ -1,16 +1,7 @@
-# Only reviewed project files are eligible for staging.
+# Only publish reviewed scripts and documentation. Keep local data and credentials private.
 *
 !/.gitignore
 !/README.md
-!/setup.R
 !/question_*/
 !/question_*/*.R
 !/question_4_python/*.py
-!/question_*/output/
-!/question_*/logs/
-!/question_*/*/.gitkeep
-!/question_4_python/.gitkeep
-!/tests/
-!/tests/.gitkeep
-!/tests/*.R
-!/tests/*.py
