@@ -63,11 +63,19 @@ dplyr::count(adsl, AGEGR9N, AGEGR9)
 
 # ---------------------------------------------------------------------------- #
 # TRTSDTM / TRTSTMF and TRTEDTM / TRTETMF
-# Exposure start and end converted to datetimes. highest_imputation = "h"
-# imputes time only, so records with an incomplete date stay missing and
-# are excluded. Start times are imputed with 00 ("first"), end times with
-# 23:59:59 ("last"), as in the vignette. ignore_seconds_flag = TRUE leaves
-# the flag empty when only seconds are missing.
+# TRTSDTM/TRTSTMF follow the detailed specification. Only exposure records
+# with a valid dose (EXDOSE > 0, or EXDOSE = 0 and EXTRT contains
+# "PLACEBO") and a complete date part are used. A completely missing time
+# is imputed as 00:00:00, a partly missing time with 00 for the missing
+# parts; TRTSTMF stays blank if only seconds are missing.
+# In this data every EXSTDTC is date-only, so all 254 dosed subjects have
+# TRTSTMF = "H". TRTSDTM, TRTEDTM and their flags match
+# pharmaverseadam::adsl exactly.
+# Implementation: highest_imputation = "h" imputes time only, so records
+# with an incomplete date stay missing and are excluded; start times use
+# time_imputation = "first", end times (EXENDTC) "last" (23:59:59), as in
+# the vignette; ignore_seconds_flag = TRUE leaves the flag blank when only
+# seconds are missing.
 ex_ext <- ex |>
   admiral::derive_vars_dtm(
     dtc = EXSTDTC,
@@ -112,12 +120,12 @@ dplyr::count(adsl, TRTSTMF, TRTETMF)
 
 # ---------------------------------------------------------------------------- #
 # ITTFL
-# "Y" if a planned arm (DM.ARM) is recorded. Blanks were converted to NA
-# above, so a single is.na() test covers both NA and "".
-# Spec: ITTFL = "Y" if DM.ARM is not missing. In this study, screen failures
-# have ARM = "Screen Failure" (not missing), so all 306 subjects are flagged.
-# If ITT is intended as randomised subjects only, ARM == "Screen Failure"
-# would also need to be excluded (254 subjects).
+# Follows the rule as written: "Y" if DM.ARM is not missing, otherwise "N".
+# Screen failures have ARM = "Screen Failure" rather than a missing value,
+# so all 306 subjects are flagged. If ITT is intended as randomised
+# subjects only, excluding the 52 screen failures would give 254.
+# Blanks were converted to NA above, so a single is.na() test covers both
+# NA and "".
 adsl <- adsl |>
   dplyr::mutate(ITTFL = dplyr::if_else(!is.na(ARM), "Y", "N"))
 
