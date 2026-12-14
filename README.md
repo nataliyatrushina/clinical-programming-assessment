@@ -8,6 +8,17 @@
 | [3 · Safety figures](question_3_tlg/02_create_visualizations.R) | Plot severity by treatment and the ten most frequent adverse event terms with 95% confidence intervals using `ggplot2`. | Two PNG figures |
 | [4 · Python bonus](question_4_python/question_4.py), optional | Translate a question into a column and value, then filter adverse events with pandas. | Unique subject counts and IDs for three example queries |
 
+DS supports subject disposition reporting; the flow below is derived directly from the DS output.
+
+```mermaid
+flowchart TD
+  A["Screened<br/>n = 306"] --> B["Screen failure<br/>n = 52"]
+  A --> C["Randomised<br/>n = 254"]
+  C --> D["Completed<br/>n = 110"]
+  C --> E["Discontinued<br/>n = 144"]
+  E -.- F["Reasons<br/>Adverse Event: 92<br/>Withdrawal by Subject: 27<br/>Study Terminated by Sponsor: 7<br/>Protocol Violation: 6<br/>Lack of Efficacy: 4<br/>Death: 3<br/>Physician Decision: 3<br/>Lost to Follow-Up: 2"]
+```
+
 The R questions are independent. Question 2 uses the packaged DS data. Both Question 3 scripts use `pharmaverseadam::adae` and `pharmaverseadam::adsl`.
 
 ## Setup
