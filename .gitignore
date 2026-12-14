@@ -1,0 +1,7 @@
+# Only publish reviewed scripts and documentation. Keep local data and credentials private.
+*
+!/.gitignore
+!/README.md
+!/question_*/
+!/question_*/*.R
+!/question_4_python/*.py
