@@ -48,6 +48,8 @@ install.packages(c(
 ))
 ```
 
+sdtm_ct.csv (study controlled terminology, from the pharmaverse examples) is in the repository root; run the scripts from the repository root.
+
 ## Use of AI tools
 
 AI assistants (Claude, Claude Code) were used, as permitted by the

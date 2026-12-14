@@ -2,6 +2,7 @@
 *
 !/.gitignore
 !/README.md
+!/sdtm_ct.csv
 !/question_*/
 !/question_*/*.R
 !/question_4_python/*.py
