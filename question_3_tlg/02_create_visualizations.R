@@ -52,6 +52,50 @@ ggplot2::ggsave(
 dplyr::count(adae, ACTARM)
 
 # ---------------------------------------------------------------------------- #
+# Plot 1 (v2): AE severity by treatment, alternative presentation
+# Alternative presentation; same data as Plot 1. Narrower bars, black text,
+# an ordinal blue palette (mild light, severe dark; mild still at the
+# bottom), thin white gaps between segments, the total per arm above each
+# bar, no vertical gridlines and a y-axis that starts at 0.
+sev_cols <- c(MILD = "#84b9f3", MODERATE = "#2370cd", SEVERE = "#0e3d7e")
+sev_totals <- dplyr::count(adae, ACTARM, name = "n_ae")
+
+p_sev_v2 <- ggplot2::ggplot(sev, ggplot2::aes(x = ACTARM, fill = AESEV)) +
+  ggplot2::geom_bar(width = 0.5, colour = "white", linewidth = 0.4) +
+  ggplot2::geom_text(
+    data = sev_totals,
+    ggplot2::aes(x = ACTARM, y = n_ae, label = n_ae),
+    inherit.aes = FALSE,
+    vjust = -0.5,
+    colour = "black"
+  ) +
+  ggplot2::scale_fill_manual(values = sev_cols) +
+  ggplot2::scale_y_continuous(
+    expand = ggplot2::expansion(mult = c(0, 0.05))
+  ) +
+  ggplot2::labs(
+    title = "AE severity distribution by treatment",
+    x = "Treatment Arm",
+    y = "Count of AEs",
+    fill = "Severity/Intensity"
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
+    text = ggplot2::element_text(colour = "black"),
+    axis.text = ggplot2::element_text(colour = "black"),
+    panel.grid.major.x = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank()
+  )
+
+ggplot2::ggsave(
+  "question_3_tlg/ae_severity_by_treatment_v2.png", p_sev_v2,
+  width = 8, height = 5, dpi = 300, bg = "white"
+)
+
+# Check: totals shown above the bars (same as Plot 1)
+sev_totals
+
+# ---------------------------------------------------------------------------- #
 # Plot 2: top 10 AEs by subject incidence with 95% CIs
 # Denominator: subjects with at least one record in ADAE (n = 225), as in
 # the sample output. The ADSL safety population (254 treated subjects)
