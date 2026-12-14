@@ -12,7 +12,7 @@ The R questions are independent. Question 2 uses the packaged DS data. Both Ques
 
 ## Setup
 
-The assessment requires R 4.2.0 or later. All eight input datasets load on Windows with R 4.6.2 and the package versions below.
+Use R 4.2.0 or later. Run this once in the R console to install current CRAN releases. The comments show the versions tested with R 4.6.2 on Windows.
 
 ```r
 install.packages(c(
@@ -28,11 +28,3 @@ install.packages(c(
   "ggplot2"           # 4.0.5
 ))
 ```
-
-The Python bonus uses a local file named `adae.csv` sourced from `pharmaversesdtm::ae`. No Python setup is needed for the required questions.
-
-## Review notes
-
-- For Question 2, the detailed timing rule takes precedence. If only seconds are missing, store zero seconds and leave the imputation flag blank.
-- For Question 3, count each subject once per term. Include subjects without events in the percentage denominators.
-- Each required R script needs a successful execution log alongside its deliverables. Review outputs and logs before adding them to the public repository. The Git ignore rules exclude generated files, local reference documents and credentials by default.
