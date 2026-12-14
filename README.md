@@ -18,12 +18,20 @@ The R questions are independent. Question 2 uses the packaged DS data. Both Ques
 
 ## Setup
 
-Use R 4.2.0 or later. Run this once in the R console to install the planned packages.
+The assessment requires R 4.2.0 or later. We verified that all eight input datasets load on Windows with R 4.6.2 and the package versions below. Run this once in the R console to install the current CRAN releases. The comments record the versions checked here and do not pin them.
 
 ```r
 install.packages(c(
-  "sdtm.oak", "pharmaverseraw", "admiral", "pharmaversesdtm",
-  "pharmaverseadam", "dplyr", "tidyr", "gtsummary", "gt", "ggplot2"
+  "sdtm.oak",         # 0.2.0
+  "pharmaverseraw",   # 0.1.1
+  "admiral",          # 1.6.1
+  "pharmaversesdtm",  # 1.6.0
+  "pharmaverseadam",  # 1.4.0
+  "dplyr",            # 1.2.1
+  "tidyr",            # 1.3.2
+  "gtsummary",        # 2.7.0
+  "gt",               # 1.4.0
+  "ggplot2"           # 4.0.5
 ))
 ```
 
