@@ -5,8 +5,8 @@
 | [1 · SDTM disposition](question_1_sdtm/01_create_ds_domain.R) | Map raw disposition records from `pharmaverseraw::ds_raw` to standardized terms with `sdtm.oak`. | DS dataset with one record per disposition event |
 | [2 · ADaM subject data](question_2_adam/create_adsl.R) | Start with demographics (DM) and use VS, EX, DS and AE from `pharmaversesdtm` to derive analysis variables with `admiral`. | ADSL dataset with one row per subject |
 | [3 · Safety table](question_3_tlg/01_create_ae_summary_table.R), separate scripts for the table and figures| Summarize treatment-emergent adverse events by actual treatment and overall with `gtsummary`. | `ae_summary_table.html` |
-| [3 · Safety figures](question_3_tlg/02_create_visualizations.R) | Plot severity by treatment and the ten most frequent adverse event terms with 95% confidence intervals using `ggplot2`. | Two PNG figures |
-| [4 · Python bonus](question_4_python/question_4.py), optional | Translate a question into a column and value, then filter adverse events with pandas. | Unique subject counts and IDs for three example queries |
+| [3 · Safety figures](question_3_tlg/02_create_visualizations.R) | Plot severity by treatment and the ten most frequent adverse event terms with 95% confidence intervals using `ggplot2`. | `ae_severity_by_treatment.png`, `ae_top10_incidence.png` |
+| 4 · Python bonus, optional | Not attempted. | – |
 
 DS supports subject disposition reporting; the flow below is derived directly from the DS output.
 
@@ -19,9 +19,13 @@ flowchart TD
   E -.- F["Reasons<br/>Adverse Event: 92<br/>Withdrawal by Subject: 27<br/>Study Terminated by Sponsor: 7<br/>Protocol Violation: 6<br/>Lack of Efficacy: 4<br/>Death: 3<br/>Physician Decision: 3<br/>Lost to Follow-Up: 2"]
 ```
 
-The R questions are independent. Question 2 uses the packaged DS data. Both Question 3 scripts use `pharmaverseadam::adae` and `pharmaverseadam::adsl`.
+The R questions are independent. Question 2 uses the packaged DS data. The Question 3 table uses `pharmaverseadam::adae` and `pharmaverseadam::adsl`; the figures use `pharmaverseadam::adae`.
 
 Question 2: TRTSDTM, TRTEDTM and their flags match `pharmaverseadam::adsl` exactly. LSTAVLDT uses the sources in the assessment specification (VS, AE start, DS, TRTEDTM) rather than those in the admiral vignette, so it differs from the reference `LSTALVDT` for 115 subjects.
+
+Question 3: the table counts subjects with treatment-emergent AEs (`TRTEMFL == "Y"`), with denominators from ADSL excluding screen failures (N = 86 / 72 / 96, overall 254). The figures use all ADAE records, as in the sample outputs: the severity bars count events (301 / 436 / 454), and the top 10 incidence uses the 225 subjects in ADAE as denominator (the ADSL safety population of 254 would be the alternative). Each script writes a log next to its outputs in `question_3_tlg/`.
+
+Question 4 (Python bonus) was not attempted.
 
 Earlier drafts and the full working history are kept on the branch backup/pre-cleanup-2026-12-14.
 
