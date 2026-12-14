@@ -12,10 +12,11 @@ DS supports subject disposition reporting; the flow below is derived directly fr
 
 ```mermaid
 flowchart TD
-  A["Screened (n = 306)"] --> B["Screen failure (n = 52)"]
-  A --> C["Randomised (n = 254)"]
-  C --> D["Completed (n = 110)"]
-  C --> E["Discontinued (n = 144)<br/>Adverse Event: 92<br/>Withdrawal by Subject: 27<br/>Study Terminated by Sponsor: 7<br/>Protocol Violation: 6<br/>Lack of Efficacy: 4<br/>Death: 3<br/>Physician Decision: 3<br/>Lost to Follow-Up: 2"]
+  A["Screened<br/>n = 306"] --> B["Screen failure<br/>n = 52"]
+  A --> C["Randomised<br/>n = 254"]
+  C --> D["Completed<br/>n = 110"]
+  C --> E["Discontinued<br/>n = 144"]
+  E -.- F["Reasons<br/>Adverse Event: 92<br/>Withdrawal by Subject: 27<br/>Study Terminated by Sponsor: 7<br/>Protocol Violation: 6<br/>Lack of Efficacy: 4<br/>Death: 3<br/>Physician Decision: 3<br/>Lost to Follow-Up: 2"]
 ```
 
 The R questions are independent. Question 2 uses the packaged DS data. Both Question 3 scripts use `pharmaverseadam::adae` and `pharmaverseadam::adsl`.

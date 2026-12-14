@@ -53,12 +53,14 @@ mermaid <- c(
   "```mermaid",
   "flowchart TD",
   sprintf(
-    '  A["Screened (n = %d)"] --> B["Screen failure (n = %d)"]',
+    '  A["Screened<br/>n = %d"] --> B["Screen failure<br/>n = %d"]',
     n_screened, n_screenfail
   ),
-  sprintf('  A --> C["Randomised (n = %d)"]', n_random),
-  sprintf('  C --> D["Completed (n = %d)"]', n_complete),
-  sprintf('  C --> E["Discontinued (n = %d)<br/>%s"]', n_disc, reason_lines),
+  sprintf('  A --> C["Randomised<br/>n = %d"]', n_random),
+  sprintf('  C --> D["Completed<br/>n = %d"]', n_complete),
+  sprintf('  C --> E["Discontinued<br/>n = %d"]', n_disc),
+  # Dotted link: the reasons annotate E and are not a further step
+  sprintf('  E -.- F["Reasons<br/>%s"]', reason_lines),
   "```"
 )
 
