@@ -21,7 +21,7 @@ flowchart TD
 
 The R questions are independent. Question 2 uses the packaged DS data. The Question 3 table uses `pharmaverseadam::adae` and `pharmaverseadam::adsl`; the figures use `pharmaverseadam::adae`.
 
-Question 2: TRTSDTM, TRTEDTM and their flags match `pharmaverseadam::adsl` exactly. LSTAVLDT uses the sources in the assessment specification (VS, AE start, DS, TRTEDTM) rather than those in the admiral vignette, so it differs from the reference `LSTALVDT` for 115 subjects.
+Question 2: TRTSDTM, TRTEDTM and their flags match `pharmaverseadam::adsl` exactly. LSTAVLDT uses the sources in the assessment specification (VS, AE start, DS, TRTEDTM) rather than those in the admiral vignette, so it differs from the reference `LSTALVDT` for 115 subjects. [`compare_with_reference.R`](question_2_adam/compare_with_reference.R) reproduces the treatment-variable check: 0 differences for TRTSDTM, TRTSTMF, TRTEDTM and TRTETMF (`compare_with_reference.log`).
 
 Question 3: the table counts subjects with treatment-emergent AEs (`TRTEMFL == "Y"`), with denominators from ADSL excluding screen failures (N = 86 / 72 / 96, overall 254). The figures use all ADAE records, as in the sample outputs: the severity bars count events (301 / 436 / 454), and the top 10 incidence uses the 225 subjects in ADAE as denominator (the ADSL safety population of 254 would be the alternative). Each script writes a log next to its outputs in `question_3_tlg/`.
 

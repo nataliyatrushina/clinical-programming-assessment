@@ -70,7 +70,7 @@ dplyr::count(adsl, AGEGR9N, AGEGR9)
 # parts; TRTSTMF stays blank if only seconds are missing.
 # In this data every EXSTDTC is date-only, so all 254 dosed subjects have
 # TRTSTMF = "H". TRTSDTM, TRTEDTM and their flags match
-# pharmaverseadam::adsl exactly.
+# pharmaverseadam::adsl exactly (see compare_with_reference.R).
 # Implementation: highest_imputation = "h" imputes time only, so records
 # with an incomplete date stay missing and are excluded; start times use
 # time_imputation = "first", end times (EXENDTC) "last" (23:59:59), as in
