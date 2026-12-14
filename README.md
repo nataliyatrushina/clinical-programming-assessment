@@ -21,6 +21,10 @@ flowchart TD
 
 The R questions are independent. Question 2 uses the packaged DS data. Both Question 3 scripts use `pharmaverseadam::adae` and `pharmaverseadam::adsl`.
 
+Question 2: TRTSDTM, TRTEDTM and their flags match `pharmaverseadam::adsl` exactly. LSTAVLDT uses the sources in the assessment specification (VS, AE start, DS, TRTEDTM) rather than those in the admiral vignette, so it differs from the reference `LSTALVDT` for 115 subjects.
+
+Earlier drafts and the full working history are kept on the branch backup/pre-cleanup-2026-12-14.
+
 ## Setup
 
 Use R 4.2.0 or later. Run this once in the R console to install current CRAN releases. The comments show the versions tested with R 4.6.2 on Windows.
@@ -39,3 +43,10 @@ install.packages(c(
   "ggplot2"           # 4.0.5
 ))
 ```
+
+## Use of AI tools
+
+AI assistants (Claude, Claude Code) were used, as permitted by the
+assessment, to explain CDISC concepts, draft code and review it. All code
+was run, checked against the pharmaverse reference datasets and reviewed
+by me.
