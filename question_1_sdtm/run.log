@@ -1,0 +1,132 @@
+# A tibble: 3 × 4
+  oak_id raw_source patient_number PATNUM  
+   <int> <chr>      <chr>          <chr>   
+1      1 ds_raw     701-1015       701-1015
+2      2 ds_raw     701-1015       701-1015
+3      3 ds_raw     701-1015       701-1015
+# A tibble: 3 × 4
+  oak_id raw_source patient_number DSTERM            
+   <int> <chr>      <chr>          <chr>             
+1      1 ds_raw     701-1015       RANDOMIZED        
+2      2 ds_raw     701-1015       PROTOCOL COMPLETED
+3      3 ds_raw     701-1015       <NA>              
+ℹ These terms could not be mapped per the controlled terminology: "Randomized", "Completed", "Study Terminated by Sponsor", "Screen Failure", and "Lost to Follow-Up".
+# A tibble: 12 × 2
+   DSDECOD                         n
+   <chr>                       <int>
+ 1 ADVERSE EVENT                  92
+ 2 COMPLETED                     110
+ 3 DEATH                           3
+ 4 LACK OF EFFICACY                4
+ 5 LOST TO FOLLOW-UP               2
+ 6 PHYSICIAN DECISION              3
+ 7 PROTOCOL VIOLATION              6
+ 8 RANDOMIZED                    254
+ 9 SCREEN FAILURE                 52
+10 STUDY TERMINATED BY SPONSOR     7
+11 WITHDRAWAL BY SUBJECT          27
+12 <NA>                          290
+ℹ These terms could not be mapped per the controlled terminology: "Ambul Ecg Removal", "Unscheduled 6.1", "Unscheduled 1.1", "Unscheduled 5.1", "Unscheduled 4.1", "Unscheduled 8.2", and "Unscheduled 13.1".
+ℹ These terms could not be mapped per the controlled terminology: "Ambul Ecg Removal", "Unscheduled 6.1", "Unscheduled 1.1", "Unscheduled 5.1", "Unscheduled 4.1", "Unscheduled 8.2", and "Unscheduled 13.1".
+# A tibble: 19 × 3
+   VISITNUM VISIT                 n
+      <dbl> <chr>             <int>
+ 1      1   SCREENING 1          57
+ 2      1.1 UNSCHEDULED 1.1       2
+ 3      3   BASELINE            254
+ 4      4   WEEK 2               46
+ 5      4.1 UNSCHEDULED 4.1       1
+ 6      5   WEEK 4               27
+ 7      5.1 UNSCHEDULED 5.1       1
+ 8      6   AMBUL ECG REMOVAL     4
+ 9      6.1 UNSCHEDULED 6.1       1
+10      7   WEEK 6               42
+11      8   WEEK 8               31
+12      8.2 UNSCHEDULED 8.2       2
+13      9   WEEK 12              51
+14     10   WEEK 16              33
+15     11   WEEK 20              27
+16     12   WEEK 24              14
+17     13   WEEK 26             219
+18     13.1 UNSCHEDULED 13.1      1
+19    201   RETRIEVAL            37
+# A tibble: 5 × 2
+  patient_number DSSTDTC   
+  <chr>          <iso8601> 
+1 701-1015       2014-01-02
+2 701-1015       2014-07-02
+3 701-1015       2014-07-02
+4 701-1023       2012-08-05
+5 701-1023       2012-09-02
+# A tibble: 5 × 2
+  patient_number DSDTC           
+  <chr>          <iso8601>       
+1 701-1015       2014-01-02      
+2 701-1015       2014-07-02      
+3 701-1015       2014-07-02T11:45
+4 701-1023       2012-08-05      
+5 701-1023       2012-09-02      
+ DSTERM DSDECOD   DSCAT 
+      0       0       0 
+# A tibble: 13 × 3
+   DSCAT              DSDECOD                         n
+   <chr>              <chr>                       <int>
+ 1 DISPOSITION EVENT  ADVERSE EVENT                  92
+ 2 DISPOSITION EVENT  COMPLETED                     110
+ 3 DISPOSITION EVENT  DEATH                           3
+ 4 DISPOSITION EVENT  LACK OF EFFICACY                4
+ 5 DISPOSITION EVENT  LOST TO FOLLOW-UP               2
+ 6 DISPOSITION EVENT  PHYSICIAN DECISION              3
+ 7 DISPOSITION EVENT  PROTOCOL VIOLATION              6
+ 8 DISPOSITION EVENT  SCREEN FAILURE                 52
+ 9 DISPOSITION EVENT  STUDY TERMINATED BY SPONSOR     7
+10 DISPOSITION EVENT  WITHDRAWAL BY SUBJECT          27
+11 OTHER EVENT        FINAL LAB VISIT               254
+12 OTHER EVENT        FINAL RETRIEVAL VISIT          36
+13 PROTOCOL MILESTONE RANDOMIZED                    254
+[1] TRUE
+  DSTERM  DSDECOD    DSCAT    VISIT VISITNUM  DSSTDTC    DSDTC 
+       0        0        0        0        0        0        0 
+# A tibble: 1 × 3
+  STUDYID      DOMAIN     n
+  <chr>        <chr>  <int>
+1 CDISCPILOT01 DS       850
+[1] 0
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
+ -16.00    1.00   62.00   85.03  182.00  286.00      52 
+[1] 850
+ STUDYID   DOMAIN  USUBJID    DSSEQ   DSTERM  DSDECOD    DSCAT VISITNUM 
+       0        0        0        0        0        0        0        0 
+   VISIT    DSDTC  DSSTDTC   DSSTDY 
+       0        0        0       52 
+R version 4.6.2 (2026-10-29 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26300)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=German_Germany.utf8  LC_CTYPE=German_Germany.utf8   
+[3] LC_MONETARY=German_Germany.utf8 LC_NUMERIC=C                   
+[5] LC_TIME=German_Germany.utf8    
+
+time zone: Europe/Berlin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+ [1] vctrs_0.7.4           cli_3.6.6             knitr_1.52           
+ [4] rlang_1.3.0           xfun_0.63             stringi_1.8.9        
+ [7] otel_0.3.0            purrr_1.2.2           generics_0.1.4       
+[10] assertthat_0.2.1      glue_1.8.1            roxygen2_8.1.2       
+[13] admiraldev_1.6.1      evaluate_1.0.5        tibble_3.3.1         
+[16] lifecycle_1.0.5       pharmaverseraw_0.1.1  stringr_1.6.0        
+[19] compiler_4.6.2        dplyr_1.2.1           timechange_0.4.0     
+[22] pkgconfig_2.0.3       tidyr_1.3.2           R6_2.6.1             
+[25] utf8_1.2.6            tidyselect_1.2.1      pillar_1.11.1        
+[28] magrittr_2.0.5        withr_3.0.3           tools_4.6.2          
+[31] lubridate_1.9.5       xml2_1.6.0            pharmaversesdtm_1.6.0
+[34] sdtm.oak_0.2.0       
