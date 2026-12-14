@@ -81,7 +81,10 @@ p_top <- ggplot2::ggplot(top10, ggplot2::aes(x = pct, y = AETERM)) +
   ggplot2::geom_point(size = 2.5) +
   ggplot2::labs(
     title = "Top 10 Most Frequent Adverse Events",
-    subtitle = sprintf("n = %d subjects; 95%% Clopper-Pearson CIs", n_subj),
+    subtitle = sprintf(
+      "n = %d subjects with at least one AE; 95%% Clopper-Pearson CIs",
+      n_subj
+    ),
     x = "Percentage of Patients (%)",
     y = NULL
   ) +
