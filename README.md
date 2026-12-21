@@ -35,23 +35,10 @@ Earlier drafts and the full working history are kept on the branch backup/pre-cl
 
 ## Setup
 
-Use R 4.2.0 or later. Run this once in the R console to install current CRAN releases. The comments show the versions tested with R 4.6.2 on Windows.
+The scripts were tested with R 4.6.2 on Windows. The package versions are recorded in `renv.lock`. Open R in the repository root (`renv` is set up automatically the first time) and run this once to install them into a project library:
 
 ```r
-install.packages(c(
-  "sdtm.oak",         # 0.2.0
-  "pharmaverseraw",   # 0.1.1
-  "admiral",          # 1.6.1
-  "pharmaversesdtm",  # 1.6.0
-  "pharmaverseadam",  # 1.4.0
-  "dplyr",            # 1.2.1
-  "tidyr",            # 1.3.2
-  "stringr",          # 1.6.0
-  "lubridate",        # 1.9.5
-  "gtsummary",        # 2.7.0
-  "gt",               # 1.4.0
-  "ggplot2"           # 4.0.5
-))
+renv::restore()
 ```
 
 sdtm_ct.csv (study controlled terminology, from the pharmaverse examples) is in the repository root; run the scripts from the repository root.

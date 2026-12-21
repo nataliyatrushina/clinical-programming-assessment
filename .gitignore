@@ -8,3 +8,8 @@
 !/question_4_python/*.py
 !/validation/
 !/validation/*
+!/renv.lock
+!/.Rprofile
+!/renv/
+!/renv/activate.R
+!/renv/settings.json
