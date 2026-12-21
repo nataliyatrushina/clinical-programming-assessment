@@ -779,6 +779,46 @@
       "NeedsCompilation": "no",
       "Repository": "CRAN"
     },
+    "diffdf": {
+      "Package": "diffdf",
+      "Version": "1.1.2",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "Dataframe Difference Tool",
+      "Description": "Functions for comparing two data.frames against  each other. The core functionality is to provide a detailed breakdown of any differences  between two data.frames as well as providing utility functions to help narrow down the  source of problems and differences.",
+      "Encoding": "UTF-8",
+      "Language": "en-GB",
+      "Depends": [
+        "R (>= 3.1.2)"
+      ],
+      "Imports": [
+        "tibble",
+        "assertthat",
+        "methods"
+      ],
+      "Suggests": [
+        "testthat",
+        "lubridate",
+        "knitr",
+        "rmarkdown",
+        "purrr",
+        "dplyr",
+        "stringi",
+        "stringr",
+        "devtools",
+        "covr",
+        "bit64",
+        "withr"
+      ],
+      "RoxygenNote": "7.3.3",
+      "VignetteBuilder": "knitr",
+      "License": "MIT + file LICENSE",
+      "URL": "https://gowerc.github.io/diffdf/, https://github.com/gowerc/diffdf",
+      "Config/testthat/edition": "3",
+      "BugReports": "https://github.com/gowerc/diffdf/issues",
+      "NeedsCompilation": "no",
+      "Repository": "CRAN"
+    },
     "digest": {
       "Package": "digest",
       "Version": "0.6.39",

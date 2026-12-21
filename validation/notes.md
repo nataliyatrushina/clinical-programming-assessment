@@ -21,7 +21,7 @@ Each difference is classified as a deliberate choice, expected because of differ
 - The figures were not compared.
 - Variables without a counterpart in the reference were not checked against it.
 
-The comparisons were run with R 4.6.2, `diffdf` 1.1.2 and the package versions listed in the README. To repeat them, install `diffdf` and run the scripts from the repository root.
+The comparisons were run with R 4.6.2 and the package versions recorded in `renv.lock`, including `diffdf` 1.1.2. To repeat them, run `renv::restore()` once and then the scripts from the repository root.
 
 ## Input data
 
