@@ -1,0 +1,245 @@
+ADSL AGAINST pharmaverseadam::adsl (BASE = reference, COMPARE = ours)
+
+Shared variables (31):
+ [1] "STUDYID"  "USUBJID"  "SUBJID"   "RFSTDTC"  "RFENDTC"  "RFXSTDTC"
+ [7] "RFXENDTC" "RFICDTC"  "RFPENDTC" "DTHDTC"   "DTHFL"    "SITEID"  
+[13] "BRTHDTC"  "AGE"      "AGEU"     "SEX"      "RACE"     "ETHNIC"  
+[19] "ARMCD"    "ARM"      "ACTARMCD" "ACTARM"   "COUNTRY"  "DMDTC"   
+[25] "DMDY"     "ARMNRS"   "ACTARMUD" "TRTSDTM"  "TRTSTMF"  "TRTEDTM" 
+[31] "TRTETMF" 
+
+Only in ours:
+[1] "DOMAIN"   "AGEGR9"   "AGEGR9N"  "ITTFL"    "LSTAVLDT"
+
+Only in the reference:
+ [1] "SCRFDT"   "FRVDT"    "DTHADY"   "LDDTHELD" "LDDTHGR1" "DTH30FL" 
+ [7] "DTHA30FL" "DTHDOM"   "DTHB30FL" "REGION1"  "AGEGR1"   "RACEGR1" 
+[13] "SAFFL"    "TRT01P"   "TRT01A"   "TRTSDT"   "TRTEDT"   "EOSSTT"  
+[19] "EOSDT"    "RANDDT"   "LSTALVDT" "TRTDURD"  "DTHDT"    "DTHDTF"  
+[25] "DTHCAUS"  "DTHCGR1" 
+
+Variables without a label in ours:
+[1] "AGEGR9"   "AGEGR9N"  "TRTSDTM"  "TRTSTMF"  "TRTEDTM"  "TRTETMF"  "ITTFL"   
+[8] "LSTAVLDT"
+
+==== SHARED VARIABLES: key USUBJID ====
+Differences found between the objects!
+
+Summary of BASE and COMPARE
+  =======================================
+    PROPERTY      BASE          COMP     
+  ---------------------------------------
+      Name     ref[shared]  ours[shared] 
+     Class     data.frame    data.frame  
+    Rows(#)        306          306      
+   Columns(#)      31            31      
+  ---------------------------------------
+
+
+There are columns in BASE and COMPARE with differing attributes !!
+  =======================================================================
+   VARIABLE  ATTR_NAME              VALUES.BASE              VALUES.COMP 
+  -----------------------------------------------------------------------
+   TRTEDTM     label    "Datetime of Last Exposure to T..."     NULL     
+   TRTETMF     label    "Time of Last Exposure Imput. F..."     NULL     
+   TRTSDTM     label    "Datetime of First Exposure to ..."     NULL     
+   TRTSTMF     label    "Time of First Exposure Imput. ..."     NULL     
+  -----------------------------------------------------------------------
+
+
+
+==== LAST KNOWN ALIVE DATE: LSTALVDT (BASE), LSTAVLDT (COMPARE) ====
+Ours later: 56; ours earlier: 7; reference missing: 52
+Arms where the reference is missing:
+
+Screen Failure 
+            52 
+Mismatches, ours against max(VS, AE start, DS, TRTEDTM): 0
+Mismatches, reference against max(AE start, AE end, LB, TRTEDTM): 0
+Ours after the death date: 0
+
+Later dates that equal a DS date: 56; of these without a VS result on that date: 14
+DS records behind the dates without a VS result:
+       USUBJID               DSDECOD    DSSTDTC        REF
+1  01-703-1096     LOST TO FOLLOW-UP 2013-03-29 2013-03-16
+2  01-704-1009 WITHDRAWAL BY SUBJECT 2013-10-02 2013-09-27
+3  01-704-1233 WITHDRAWAL BY SUBJECT 2013-07-14 2013-07-11
+4  01-704-1260 WITHDRAWAL BY SUBJECT 2013-01-18 2012-11-04
+5  01-704-1323         ADVERSE EVENT 2013-08-08 2013-08-05
+6  01-705-1018 WITHDRAWAL BY SUBJECT 2013-07-12 2013-06-30
+7  01-705-1303         ADVERSE EVENT 2014-06-02 2014-04-07
+8  01-705-1377 WITHDRAWAL BY SUBJECT 2014-03-07 2014-02-07
+9  01-708-1236 WITHDRAWAL BY SUBJECT 2013-09-26 2013-09-21
+10 01-710-1070         ADVERSE EVENT 2013-02-23 2013-02-10
+11 01-710-1271         ADVERSE EVENT 2012-12-02 2012-11-26
+12 01-710-1314 WITHDRAWAL BY SUBJECT 2013-05-25 2013-05-24
+13 01-710-1358 WITHDRAWAL BY SUBJECT 2013-03-12 2013-02-09
+14 01-715-1155 WITHDRAWAL BY SUBJECT 2014-04-26 2014-01-25
+
+Subjects where ours is earlier:
+      USUBJID       OURS        REF       AEEN         LB
+1 01-703-1258 2013-01-21 2013-01-25 2013-01-25 2012-12-31
+2 01-704-1266 2013-12-06 2013-12-23 2013-12-23 2013-12-06
+3 01-704-1332 2014-02-16 2014-02-24 2014-02-24 2014-02-16
+4 01-708-1216 2012-12-06 2012-12-13 2012-12-13 2012-12-06
+5 01-708-1347 2013-06-18 2013-06-25 2013-06-25 2013-06-18
+6 01-709-1168 2013-09-27 2013-10-11 2013-10-11 2013-09-27
+7 01-710-1002 2014-01-18 2014-01-20 2014-01-20 2014-01-18
+
+Differences found between the objects!
+
+Summary of BASE and COMPARE
+  ======================================================================================
+    PROPERTY                  BASE                                 COMP                 
+  --------------------------------------------------------------------------------------
+      Name     "dplyr::select(ref, USUBJID, LS..."  "dplyr::select(ours, USUBJID, L..." 
+     Class                 data.frame                           data.frame              
+    Rows(#)                    306                                  306                 
+   Columns(#)                   2                                    2                  
+  --------------------------------------------------------------------------------------
+
+
+There are columns in BASE and COMPARE with differing attributes !!
+  ===========================================================
+   VARIABLE  ATTR_NAME        VALUES.BASE        VALUES.COMP 
+  -----------------------------------------------------------
+   LSTALVDT    label    "Date Last Known Alive"     NULL     
+  -----------------------------------------------------------
+
+
+Not all Values Compared Equal
+  =============================
+   Variable  No of Differences 
+  -----------------------------
+   LSTALVDT         115        
+  -----------------------------
+
+
+  ===============================================
+   VARIABLE    USUBJID       BASE      COMPARE   
+  -----------------------------------------------
+   LSTALVDT  01-701-1023  2012-09-02  2013-02-18 
+   LSTALVDT  01-701-1033  2014-04-14  2014-09-15 
+   LSTALVDT  01-701-1047  2013-04-07  2013-07-28 
+   LSTALVDT  01-701-1057     <NA>     2013-12-20 
+   LSTALVDT  01-701-1111  2012-09-17  2013-02-22 
+   LSTALVDT  01-701-1115  2013-01-23  2013-05-20 
+   LSTALVDT  01-701-1145     <NA>     2013-09-05 
+   LSTALVDT  01-701-1162     <NA>     2013-04-18 
+   LSTALVDT  01-701-1176     <NA>     2012-09-30 
+   LSTALVDT  01-701-1181  2013-12-12  2014-05-23 
+   LSTALVDT  01-701-1188  2013-03-25  2013-08-04 
+   LSTALVDT  01-701-1240     <NA>     2013-09-22 
+   LSTALVDT  01-701-1294  2013-06-14  2013-10-08 
+   LSTALVDT  01-701-1302  2013-11-05  2014-02-13 
+   LSTALVDT  01-701-1307     <NA>     2013-12-08 
+   LSTALVDT  01-701-1356     <NA>     2014-04-01 
+   LSTALVDT  01-701-1360  2013-08-14  2014-02-11 
+   LSTALVDT  01-701-1369     <NA>     2013-09-18 
+   LSTALVDT  01-701-1386     <NA>     2013-12-28 
+   LSTALVDT  01-701-1387  2014-03-25  2014-08-27 
+   LSTALVDT  01-701-1411     <NA>     2012-11-14 
+   LSTALVDT  01-701-1444  2013-02-13  2013-06-20 
+   LSTALVDT  01-703-1086  2013-01-02  2013-03-26 
+   LSTALVDT  01-703-1096  2013-03-16  2013-03-29 
+   LSTALVDT  01-703-1119  2013-06-13  2013-08-24 
+   LSTALVDT  01-703-1197  2013-06-29  2013-07-22 
+   LSTALVDT  01-703-1258  2013-01-25  2013-01-21 
+   LSTALVDT  01-703-1279  2013-06-03  2013-06-22 
+   LSTALVDT  01-703-1396     <NA>     2014-02-09 
+   LSTALVDT  01-704-1009  2013-09-27  2013-10-02 
+   LSTALVDT  01-704-1017  2013-11-22  2013-11-24 
+   LSTALVDT  01-704-1093  2013-06-20  2013-12-25 
+   LSTALVDT  01-704-1233  2013-07-11  2013-07-14 
+   LSTALVDT  01-704-1260  2012-11-04  2013-01-18 
+   LSTALVDT  01-704-1266  2013-12-23  2013-12-06 
+   LSTALVDT  01-704-1323  2013-08-05  2013-08-08 
+   LSTALVDT  01-704-1332  2014-02-24  2014-02-16 
+   LSTALVDT  01-705-1011     <NA>     2013-09-01 
+   LSTALVDT  01-705-1018  2013-06-30  2013-07-12 
+   LSTALVDT  01-705-1058     <NA>     2013-12-02 
+   LSTALVDT  01-705-1059  2013-12-05  2014-02-06 
+   LSTALVDT  01-705-1112     <NA>     2014-02-23 
+   LSTALVDT  01-705-1243     <NA>     2013-02-26 
+   LSTALVDT  01-705-1303  2014-04-07  2014-06-02 
+   LSTALVDT  01-705-1377  2014-02-07  2014-03-07 
+   LSTALVDT  01-705-1382  2013-05-09  2013-05-13 
+   LSTALVDT  01-705-1421     <NA>     2013-01-14 
+   LSTALVDT  01-706-1049  2013-06-25  2013-11-26 
+   LSTALVDT  01-706-1384  2012-09-29  2013-06-22 
+   LSTALVDT  01-707-1276     <NA>     2012-10-12 
+   LSTALVDT  01-707-1430     <NA>     2014-02-14 
+   LSTALVDT  01-707-1434     <NA>     2013-07-25 
+   LSTALVDT  01-708-1013     <NA>     2012-10-13 
+   LSTALVDT  01-708-1054     <NA>     2014-02-14 
+   LSTALVDT  01-708-1067     <NA>     2013-02-07 
+   LSTALVDT  01-708-1104     <NA>     2014-01-23 
+   LSTALVDT  01-708-1184     <NA>     2013-01-14 
+   LSTALVDT  01-708-1213  2013-02-22  2013-02-26 
+   LSTALVDT  01-708-1216  2012-12-13  2012-12-06 
+   LSTALVDT  01-708-1236  2013-09-21  2013-09-26 
+   LSTALVDT  01-708-1242     <NA>     2012-08-13 
+   LSTALVDT  01-708-1347  2013-06-25  2013-06-18 
+   LSTALVDT  01-708-1352     <NA>     2013-09-16 
+   LSTALVDT  01-708-1372  2013-04-19  2013-05-10 
+   LSTALVDT  01-709-1168  2013-10-11  2013-09-27 
+   LSTALVDT  01-709-1224     <NA>     2013-11-18 
+   LSTALVDT  01-709-1237     <NA>     2014-01-17 
+   LSTALVDT  01-710-1002  2014-01-20  2014-01-18 
+   LSTALVDT  01-710-1070  2013-02-10  2013-02-23 
+   LSTALVDT  01-710-1129     <NA>     2013-03-05 
+   LSTALVDT  01-710-1149     <NA>     2013-11-16 
+   LSTALVDT  01-710-1257     <NA>     2013-11-29 
+   LSTALVDT  01-710-1271  2012-11-26  2012-12-02 
+   LSTALVDT  01-710-1314  2013-05-24  2013-05-25 
+   LSTALVDT  01-710-1337     <NA>     2013-12-30 
+   LSTALVDT  01-710-1358  2013-02-09  2013-03-12 
+   LSTALVDT  01-710-1376     <NA>     2014-04-21 
+   LSTALVDT  01-710-1380     <NA>     2013-06-02 
+   LSTALVDT  01-710-1443     <NA>     2013-12-13 
+   LSTALVDT  01-711-1012  2013-05-02  2013-09-18 
+   LSTALVDT  01-711-1022     <NA>     2014-03-17 
+   LSTALVDT  01-711-1143  2013-06-01  2013-09-22 
+   LSTALVDT  01-711-1163     <NA>     2012-11-08 
+   LSTALVDT  01-711-1173     <NA>     2012-10-04 
+   LSTALVDT  01-711-1226     <NA>     2013-10-24 
+   LSTALVDT  01-711-1251     <NA>     2014-02-28 
+   LSTALVDT  01-711-1283     <NA>     2014-03-27 
+   LSTALVDT  01-711-1284     <NA>     2013-08-05 
+   LSTALVDT  01-711-1290     <NA>     2013-12-20 
+   LSTALVDT  01-713-1448  2014-05-23  2014-07-27 
+   LSTALVDT  01-715-1134     <NA>     2014-04-17 
+   LSTALVDT  01-715-1155  2014-01-25  2014-04-26 
+   LSTALVDT  01-715-1225     <NA>     2013-01-22 
+   LSTALVDT  01-715-1333     <NA>     2013-06-03 
+   LSTALVDT  01-715-1405  2013-07-13  2014-01-11 
+   LSTALVDT  01-715-1407     <NA>     2012-10-24 
+   LSTALVDT  01-716-1003     <NA>     2014-03-29 
+   LSTALVDT  01-716-1061     <NA>     2014-02-14 
+   LSTALVDT  01-716-1063  2013-08-28  2013-11-17 
+   LSTALVDT  01-716-1071  2013-08-01  2013-12-16 
+   LSTALVDT  01-716-1094  2013-01-26  2013-06-22 
+   LSTALVDT  01-716-1151  2013-06-07  2013-08-13 
+   LSTALVDT  01-716-1189  2013-03-03  2013-04-08 
+   LSTALVDT  01-716-1244     <NA>     2013-08-15 
+   LSTALVDT  01-716-1298  2013-07-06  2013-10-07 
+   LSTALVDT  01-716-1305     <NA>     2013-08-06 
+   LSTALVDT  01-716-1311  2014-09-30  2014-11-15 
+   LSTALVDT  01-716-1331     <NA>     2013-11-25 
+   LSTALVDT  01-718-1079  2012-10-31  2013-03-05 
+   LSTALVDT  01-718-1170  2013-11-03  2014-03-15 
+   LSTALVDT  01-718-1172  2013-11-29  2014-03-21 
+   LSTALVDT  01-718-1250  2014-02-19  2014-03-08 
+   LSTALVDT  01-718-1328  2013-05-01  2013-07-24 
+   LSTALVDT  01-718-1371  2013-08-01  2013-08-08 
+   LSTALVDT  01-718-1427  2013-02-25  2013-06-03 
+  -----------------------------------------------
+
+
+
+==== ITTFL (ours only) against ARM and reference SAFFL ====
+                   ARM         ARMNRS ITTFL SAFFL  n
+1              Placebo           <NA>     Y     Y 86
+2       Screen Failure SCREEN FAILURE     Y     N 52
+3 Xanomeline High Dose           <NA>     Y     Y 84
+4  Xanomeline Low Dose           <NA>     Y     Y 84

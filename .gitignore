@@ -6,3 +6,5 @@
 !/question_*/
 !/question_*/*.R
 !/question_4_python/*.py
+!/validation/
+!/validation/*

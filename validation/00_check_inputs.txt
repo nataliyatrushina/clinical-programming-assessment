@@ -1,0 +1,19 @@
+INPUT CHECK BEFORE THE COMPARISONS
+R version 4.6.2 (2026-10-29 ucrt)
+ pharmaverseraw pharmaversesdtm pharmaverseadam         admiral          diffdf 
+        "0.1.1"         "1.6.0"         "1.4.0"         "1.6.1"         "1.1.2" 
+
+DS: raw source used by the Question 1 script: pharmaverseraw::ds_raw
+Records in raw / reference: 850 / 850
+Raw column agrees with pharmaversesdtm::ds in every row, same order:
+USUBJID  DSTERM DSDECOD   VISIT DSSTDTC   DSDTC 
+   TRUE    TRUE    TRUE    TRUE    TRUE    TRUE 
+Populated DSSPID values in the reference (no raw column): 95
+
+ADSL: subjects in DM / reference ADSL: 306 / 306
+DM variables identical in the reference ADSL: 27 of 27
+
+ADAE: records in AE / reference ADAE: 1191 / 1191
+AE variables identical in the reference ADAE:
+ AETERM AEDECOD   AESOC AESTDTC AEENDTC   AESEV 
+   TRUE    TRUE    TRUE    TRUE    TRUE    TRUE 

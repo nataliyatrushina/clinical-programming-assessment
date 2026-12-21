@@ -1,3 +1,5 @@
+> Note: The submitted version of this project is preserved unchanged on main and under the tag submission-2026-12-14. This branch contains a review of that version against the pharmaverse reference datasets, continued in small steps. Open questions are listed in [validation/open_questions.md](validation/open_questions.md).
+
 # Clinical programming assessment
 
 | Folder and script | Inputs and purpose | Expected result |

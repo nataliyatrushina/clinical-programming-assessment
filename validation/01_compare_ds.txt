@@ -1,0 +1,484 @@
+DS AGAINST pharmaversesdtm::ds (BASE = reference, COMPARE = ours)
+
+Duplicate keys (expected 0):
+A_reference      A_ours B_reference      B_ours 
+          0           0           0           0 
+
+Variables only in the reference: DSSPID
+Variables only in ours: 
+
+DSSEQ differences when matched on USUBJID and DSTERM
+  records: 274; subjects: 137; on tied DSSTDTC: 274
+
+==== COMPARISON B (main): keys USUBJID, DSTERM ====
+Differences found between the objects!
+
+Summary of BASE and COMPARE
+  ====================================
+    PROPERTY      BASE        COMP    
+  ------------------------------------
+      Name        ref         ours    
+     Class     data.frame  data.frame 
+    Rows(#)       850         850     
+   Columns(#)      13          12     
+  ------------------------------------
+
+
+There are columns in BASE and COMPARE with differing attributes !!
+  =======================================================================
+   VARIABLE  ATTR_NAME              VALUES.BASE              VALUES.COMP 
+  -----------------------------------------------------------------------
+    DOMAIN     label           "Domain Abbreviation"            NULL     
+    DSCAT      label     "Category for Disposition Event"       NULL     
+   DSDECOD     label      "Standardized Disposition Term"       NULL     
+    DSDTC      label         "Date/Time of Collection"          NULL     
+    DSSEQ      label             "Sequence Number"              NULL     
+   DSSTDTC     label    "Start Date/Time of Disposition..."     NULL     
+    DSSTDY     label    "Study Day of Start of Disposit..."     NULL     
+    DSTERM     label    "Reported Term for the Disposit..."     NULL     
+   STUDYID     label            "Study Identifier"              NULL     
+   USUBJID     label        "Unique Subject Identifier"         NULL     
+    VISIT      label               "Visit Name"                 NULL     
+   VISITNUM    label              "Visit Number"                NULL     
+  -----------------------------------------------------------------------
+
+
+There are columns in BASE that are not in COMPARE !!
+  =========
+   COLUMNS 
+  ---------
+   DSSPID  
+  ---------
+
+
+Not all Values Compared Equal
+  =============================
+   Variable  No of Differences 
+  -----------------------------
+    DSSEQ           274        
+  -----------------------------
+
+
+  ===========================================================================
+   VARIABLE    USUBJID                  DSTERM                 BASE  COMPARE 
+  ---------------------------------------------------------------------------
+    DSSEQ    01-701-1015           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1015         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1028           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1028         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1033           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1033  "SPONSOR DECISION (STUDY OR PAT..."   2       3    
+    DSSEQ    01-701-1034           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1034         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1097           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1097         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1118           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1118         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1130           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1130         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1133           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1133         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1148           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1148         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1153           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1153         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1192           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1192         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1203           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1203         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1234           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1234         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1239           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1239         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1275           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1275          "WITHDRAW CONSENT"            2       3    
+    DSSEQ    01-701-1287           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1287         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1317           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1317         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1324           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1324         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1345           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1345  "SPONSOR DECISION (STUDY OR PAT..."   2       3    
+    DSSEQ    01-701-1360           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1360      "PMD DECISION DUE TO AE'S"        2       3    
+    DSSEQ    01-701-1363           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1363         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1383           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1383         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1387           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1387         "PROTOCOL VIOLATION"           2       3    
+    DSSEQ    01-701-1392           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1392         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1415           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1415         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1429           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1429  "WITHDRAW CONSENT DUE TO COMPLI..."   2       3    
+    DSSEQ    01-701-1440           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1440         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-701-1442           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-701-1442         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-702-1082           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-702-1082  "PT FINDS PATCHES"INCONVENIENT ..."   2       3    
+    DSSEQ    01-703-1042           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-703-1042         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-703-1100           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-703-1100         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-703-1175           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-703-1175  "PROTOCOL ENTRY CRITERIA NOT ME..."   2       3    
+    DSSEQ    01-703-1210           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-703-1210         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-703-1299           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-703-1299         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-703-1335           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-703-1335         "PROTOCOL VIOLATION"           2       3    
+    DSSEQ    01-703-1379           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-703-1379         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-703-1439           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-703-1439         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-704-1010           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1010          "PATIENT IS MOVING"           2       3    
+    DSSEQ    01-704-1114           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1114      "LEAVING AREA FOR 5 MONTHS"       2       3    
+    DSSEQ    01-704-1127           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1127         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-704-1135           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1135         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-704-1164           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1164         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-704-1218           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1218         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-704-1325           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1325         "PROTOCOL VIOLATION"           2       3    
+    DSSEQ    01-704-1351           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1351         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-704-1388           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1388         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-704-1435           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-704-1435          "WITHDREW CONSENT"            2       3    
+    DSSEQ    01-705-1031           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-705-1031  "UNABLE TO CONTACT PATIENT (LOS..."   2       3    
+    DSSEQ    01-705-1186           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-705-1186          HYPERBILIRUBINEMIA            2       3    
+    DSSEQ    01-705-1282           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-705-1282         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-705-1292           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-705-1292         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-705-1349           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-705-1349         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-705-1431           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-705-1431         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-706-1041           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-706-1041         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-707-1037           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-707-1037          "WITHDRAWS CONSENT"           2       3    
+    DSSEQ    01-707-1206           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-707-1206         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1084           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1084         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1087           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1087         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1272           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1272          "PATCH DISCOMFORT"            2       3    
+    DSSEQ    01-708-1286           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1286         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1296           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1296         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1316           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1316         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1336           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1336         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1342           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1342         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1348           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1348         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-708-1378           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1378  "SPONSOR DECISION (STUDY OR PAT..."   2       3    
+    DSSEQ    01-708-1406           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-708-1406         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1020           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1020         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1029           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1029         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1088           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1088         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1099           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1099         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1259           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1259  "LACK OF EFFICACY, PATIENT CARE..."   2       3    
+    DSSEQ    01-709-1285           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1285  "SPONSOR DECISION (STUDY OR PAT..."   2       3    
+    DSSEQ    01-709-1301           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1301         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1309           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1309         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1312           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1312         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1326           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1326         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-709-1339           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-709-1339         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1006           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1006         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1027           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1027         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1060           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1060         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1077           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1077         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1078           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1078         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1183           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1183         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1187           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1187         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1235           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1235         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1249           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1249         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1354           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1354         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1368           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1368         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-710-1408           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-710-1408         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-711-1036           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-711-1036         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-713-1043           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-713-1043         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-713-1073           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-713-1073         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-713-1106           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-713-1106         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-713-1179           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-713-1179         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-713-1209           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-713-1209         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-713-1256           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-713-1256         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-713-1269           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-713-1269         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-714-1035           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-714-1035         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-714-1195           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-714-1195         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-714-1288           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-714-1288         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-714-1375           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-714-1375         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-714-1425           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-714-1425  "SPONSOR DECISION (STUDY OR PAT..."   2       3    
+    DSSEQ    01-715-1085           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-715-1085         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-715-1207           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-715-1207         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-715-1319           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-715-1319   "TOO MUCH TROUBLE FOR CAREGIVER"     2       3    
+    DSSEQ    01-715-1397           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-715-1397         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1024           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1024         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1026           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1026         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1030           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1030      "PT KEPT REMOVING PATCHES"        2       3    
+    DSSEQ    01-716-1044           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1044         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1103           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1103         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1108           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1108         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1157           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1157         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1160           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1160         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1167           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1167         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1177           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1177         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1308           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1308       "PLACED IN NURSING HOME"         2       3    
+    DSSEQ    01-716-1311           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1311           INSTITUTIONALIZED            2       3    
+    DSSEQ    01-716-1364           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1364         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1418           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1418         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1441           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1441         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-716-1447           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-716-1447         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-717-1004           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-717-1004         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-717-1109           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-717-1109         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-717-1174           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-717-1174         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-717-1201           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-717-1201  "LACK OF EFFICACY, PATIENT CARE..."   2       3    
+    DSSEQ    01-717-1344           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-717-1344  "LACK OF EFFICACY, PATIENT CARE..."   2       3    
+    DSSEQ    01-717-1357           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-717-1357  "SPONSOR DECISION (STUDY OR PAT..."   2       3    
+    DSSEQ    01-718-1101           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-718-1101  "SPONSOR DECISION (STUDY OR PAT..."   2       3    
+    DSSEQ    01-718-1139           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-718-1139         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-718-1150           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-718-1150         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-718-1172           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-718-1172  "PATIENT TO BEGIN COURSE OF ARI..."   2       3    
+    DSSEQ    01-718-1254           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-718-1254         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-718-1328           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-718-1328  "PATIENT UNABLE TO TOLERATE DER..."   2       3    
+    DSSEQ    01-718-1355           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-718-1355         "PROTOCOL COMPLETED"           2       3    
+    DSSEQ    01-718-1427           "FINAL LAB VISIT"            3       2    
+    DSSEQ    01-718-1427  "LACK OF EFFICACY, PATIENT CARE..."   2       3    
+  ---------------------------------------------------------------------------
+
+
+
+==== COMPARISON A (sequence key): keys USUBJID, DSSEQ ====
+First 10 differences per variable are listed.
+Differences found between the objects!
+
+Summary of BASE and COMPARE
+  ====================================
+    PROPERTY      BASE        COMP    
+  ------------------------------------
+      Name        ref         ours    
+     Class     data.frame  data.frame 
+    Rows(#)       850         850     
+   Columns(#)      13          12     
+  ------------------------------------
+
+
+There are columns in BASE and COMPARE with differing attributes !!
+First 10 of 12 rows are shown in table below
+  =======================================================================
+   VARIABLE  ATTR_NAME              VALUES.BASE              VALUES.COMP 
+  -----------------------------------------------------------------------
+    DOMAIN     label           "Domain Abbreviation"            NULL     
+    DSCAT      label     "Category for Disposition Event"       NULL     
+   DSDECOD     label      "Standardized Disposition Term"       NULL     
+    DSDTC      label         "Date/Time of Collection"          NULL     
+    DSSEQ      label             "Sequence Number"              NULL     
+   DSSTDTC     label    "Start Date/Time of Disposition..."     NULL     
+    DSSTDY     label    "Study Day of Start of Disposit..."     NULL     
+    DSTERM     label    "Reported Term for the Disposit..."     NULL     
+   STUDYID     label            "Study Identifier"              NULL     
+   USUBJID     label        "Unique Subject Identifier"         NULL     
+  -----------------------------------------------------------------------
+
+
+There are columns in BASE that are not in COMPARE !!
+  =========
+   COLUMNS 
+  ---------
+   DSSPID  
+  ---------
+
+
+Not all Values Compared Equal
+  =============================
+   Variable  No of Differences 
+  -----------------------------
+    DSTERM          274        
+   DSDECOD          274        
+    DSCAT           274        
+   VISITNUM           4        
+    VISIT             4        
+    DSDTC           270        
+  -----------------------------
+
+
+First 10 of 274 rows are shown in table below
+  ========================================================================================================
+   VARIABLE    USUBJID    DSSEQ                 BASE                                COMPARE               
+  --------------------------------------------------------------------------------------------------------
+    DSTERM   01-701-1015    2           "PROTOCOL COMPLETED"                   "FINAL LAB VISIT"          
+    DSTERM   01-701-1015    3             "FINAL LAB VISIT"                  "PROTOCOL COMPLETED"         
+    DSTERM   01-701-1028    2           "PROTOCOL COMPLETED"                   "FINAL LAB VISIT"          
+    DSTERM   01-701-1028    3             "FINAL LAB VISIT"                  "PROTOCOL COMPLETED"         
+    DSTERM   01-701-1033    2    "SPONSOR DECISION (STUDY OR PAT..."           "FINAL LAB VISIT"          
+    DSTERM   01-701-1033    3             "FINAL LAB VISIT"           "SPONSOR DECISION (STUDY OR PAT..." 
+    DSTERM   01-701-1034    2           "PROTOCOL COMPLETED"                   "FINAL LAB VISIT"          
+    DSTERM   01-701-1034    3             "FINAL LAB VISIT"                  "PROTOCOL COMPLETED"         
+    DSTERM   01-701-1097    2           "PROTOCOL COMPLETED"                   "FINAL LAB VISIT"          
+    DSTERM   01-701-1097    3             "FINAL LAB VISIT"                  "PROTOCOL COMPLETED"         
+  --------------------------------------------------------------------------------------------------------
+
+
+First 10 of 274 rows are shown in table below
+  ============================================================================================
+   VARIABLE    USUBJID    DSSEQ              BASE                          COMPARE            
+  --------------------------------------------------------------------------------------------
+   DSDECOD   01-701-1015    2              COMPLETED                  "FINAL LAB VISIT"       
+   DSDECOD   01-701-1015    3          "FINAL LAB VISIT"                  COMPLETED           
+   DSDECOD   01-701-1028    2              COMPLETED                  "FINAL LAB VISIT"       
+   DSDECOD   01-701-1028    3          "FINAL LAB VISIT"                  COMPLETED           
+   DSDECOD   01-701-1033    2    "STUDY TERMINATED BY SPONSOR"        "FINAL LAB VISIT"       
+   DSDECOD   01-701-1033    3          "FINAL LAB VISIT"        "STUDY TERMINATED BY SPONSOR" 
+   DSDECOD   01-701-1034    2              COMPLETED                  "FINAL LAB VISIT"       
+   DSDECOD   01-701-1034    3          "FINAL LAB VISIT"                  COMPLETED           
+   DSDECOD   01-701-1097    2              COMPLETED                  "FINAL LAB VISIT"       
+   DSDECOD   01-701-1097    3          "FINAL LAB VISIT"                  COMPLETED           
+  --------------------------------------------------------------------------------------------
+
+
+First 10 of 274 rows are shown in table below
+  ========================================================================
+   VARIABLE    USUBJID    DSSEQ         BASE                COMPARE       
+  ------------------------------------------------------------------------
+    DSCAT    01-701-1015    2    "DISPOSITION EVENT"     "OTHER EVENT"    
+    DSCAT    01-701-1015    3       "OTHER EVENT"     "DISPOSITION EVENT" 
+    DSCAT    01-701-1028    2    "DISPOSITION EVENT"     "OTHER EVENT"    
+    DSCAT    01-701-1028    3       "OTHER EVENT"     "DISPOSITION EVENT" 
+    DSCAT    01-701-1033    2    "DISPOSITION EVENT"     "OTHER EVENT"    
+    DSCAT    01-701-1033    3       "OTHER EVENT"     "DISPOSITION EVENT" 
+    DSCAT    01-701-1034    2    "DISPOSITION EVENT"     "OTHER EVENT"    
+    DSCAT    01-701-1034    3       "OTHER EVENT"     "DISPOSITION EVENT" 
+    DSCAT    01-701-1097    2    "DISPOSITION EVENT"     "OTHER EVENT"    
+    DSCAT    01-701-1097    3       "OTHER EVENT"     "DISPOSITION EVENT" 
+  ------------------------------------------------------------------------
+
+
+  =============================================
+   VARIABLE    USUBJID    DSSEQ  BASE  COMPARE 
+  ---------------------------------------------
+   VISITNUM  01-705-1186    2    5.0     5.1   
+   VISITNUM  01-705-1186    3    5.1     5.0   
+   VISITNUM  01-718-1427    2    8.0     8.2   
+   VISITNUM  01-718-1427    3    8.2     8.0   
+  ---------------------------------------------
+
+
+  ====================================================================
+   VARIABLE    USUBJID    DSSEQ        BASE              COMPARE      
+  --------------------------------------------------------------------
+    VISIT    01-705-1186    2        "WEEK 4"       "UNSCHEDULED 5.1" 
+    VISIT    01-705-1186    3    "UNSCHEDULED 5.1"      "WEEK 4"      
+    VISIT    01-718-1427    2        "WEEK 8"       "UNSCHEDULED 8.2" 
+    VISIT    01-718-1427    3    "UNSCHEDULED 8.2"      "WEEK 8"      
+  --------------------------------------------------------------------
+
+
+First 10 of 270 rows are shown in table below
+  ==================================================================
+   VARIABLE    USUBJID    DSSEQ        BASE            COMPARE      
+  ------------------------------------------------------------------
+    DSDTC    01-701-1015    2       2014-07-02     2014-07-02T11:45 
+    DSDTC    01-701-1015    3    2014-07-02T11:45     2014-07-02    
+    DSDTC    01-701-1028    2       2014-01-14     2014-01-14T11:10 
+    DSDTC    01-701-1028    3    2014-01-14T11:10     2014-01-14    
+    DSDTC    01-701-1033    2       2014-04-14     2014-04-14T10:38 
+    DSDTC    01-701-1033    3    2014-04-14T10:38     2014-04-14    
+    DSDTC    01-701-1034    2       2014-12-30     2014-12-30T09:50 
+    DSDTC    01-701-1034    3    2014-12-30T09:50     2014-12-30    
+    DSDTC    01-701-1097    2       2014-07-09     2014-07-09T09:39 
+    DSDTC    01-701-1097    3    2014-07-09T09:39     2014-07-09    
+  ------------------------------------------------------------------
+
+

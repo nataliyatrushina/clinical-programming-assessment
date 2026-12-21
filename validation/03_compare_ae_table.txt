@@ -1,0 +1,30 @@
+AE TABLE AGAINST INDEPENDENT COUNTS (BASE = independent, COMPARE = table)
+
+Rows read from the table:
+level
+ ANY  SOC TERM 
+   1   23  230 
+
+Cells compared and different, by level and arm:
+   LEVEL                  ARM CELLS DIFFERENT
+1    ANY              Placebo     1         0
+2    ANY Xanomeline High Dose     1         0
+3    ANY  Xanomeline Low Dose     1         0
+4    ANY              Overall     1         0
+5    SOC              Placebo    23         0
+6    SOC Xanomeline High Dose    23         0
+7    SOC  Xanomeline Low Dose    23         0
+8    SOC              Overall    23         0
+9   TERM              Placebo   230         0
+10  TERM Xanomeline High Dose   230         0
+11  TERM  Xanomeline Low Dose   230         0
+12  TERM              Overall   230         0
+
+Percentages not consistent with n / N: 0 of 1016
+AETERM differs from AEDECOD in 0 of 1122 records
+
+==== DENOMINATORS: key ARM ====
+No issues were found!
+
+==== SUBJECT COUNTS: keys LEVEL, AESOC, AETERM, ARM ====
+No issues were found!
