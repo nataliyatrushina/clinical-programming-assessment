@@ -97,7 +97,9 @@ This section extends ADSL-2 and ADSL-3. Script: [04_last_alive_date.R](04_last_a
 
 The differences are a matter of specification. LSTAVLDT uses the sources named in the brief (vital signs, adverse event start, disposition and last treatment). The reference LSTALVDT uses the sources of the `admiral` ADSL template (adverse event start and end, laboratory tests and last treatment).
 
-![Difference in days between LSTAVLDT and the reference LSTALVDT for each subject, coloured by the source of LSTAVLDT; the 52 screen failures without a reference date are shown separately](lstavldt_difference.png)
+The plot shows the difference in days for each subject. Source colours are used only for the 63 subjects whose date differs from the reference (56 later, 7 earlier). The 191 subjects with the same date are light grey, and the 52 screen failures, which have no reference date, are shown separately.
+
+![Difference in days between LSTAVLDT and the reference LSTALVDT for each subject; source colours mark the 63 subjects whose date differs](lstavldt_difference.png)
 
 **Source of the date.** A disposition date equals LSTAVLDT for all 306 subjects. It is the only source for 71 subjects, including the 52 screen failures. For the other 235, at least one more source gives the same date, most often vital signs.
 

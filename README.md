@@ -40,6 +40,10 @@ Last known alive date: sources compared with the reference. The specification fo
 
 These differences explain all 115 subjects whose dates differ from the reference. Details: [validation/notes.md](validation/notes.md).
 
+The plot shows the difference in days between the two dates for each subject: 191 dates are the same, 56 are later and 7 are earlier than the reference, and the 52 screen failures have no reference date.
+
+![Difference in days between LSTAVLDT and the reference LSTALVDT for each subject; source colours mark the 63 subjects whose date differs](validation/lstavldt_difference.png)
+
 Question 3: the table counts subjects with treatment-emergent AEs (`TRTEMFL == "Y"`), with denominators from ADSL excluding screen failures (N = 86 / 72 / 96, overall 254). The figures use all ADAE records, as in the sample outputs: the severity bars count events (301 / 436 / 454), and the top 10 incidence uses the 225 subjects in ADAE as denominator (the ADSL safety population of 254 would be the alternative). `ae_severity_by_treatment_v2.png` is an alternative presentation of the severity plot from the same data, with an ordinal colour scale and the total per arm above each bar; the original matches the sample in the brief. Each script writes a log next to its outputs in `question_3_tlg/`.
 
 Question 4 (Python bonus) was not attempted.

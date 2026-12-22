@@ -104,21 +104,25 @@ stopifnot(no_ref$ARM == "Screen Failure")
 
 # ---------------------------------------------------------------------------- #
 # 2. Plot
-# The three most frequent sources keep their own colour; the rarer ties share
-# one group, which is explained in the caption.
-main_sources <- c(
+# Source colours are used only for subjects whose date differs from the
+# reference. Subjects with the same date are light grey, and screen failures,
+# which have no reference date, are a single darker grey in their own panel.
+diff_sources <- c(
   "Only: disposition",
   "Tied: disposition + vital signs",
-  "Tied: disposition + vital signs + treatment end"
+  "Tied: disposition + vital signs + treatment end",
+  "Tied: disposition + vital signs + adverse event start + treatment end"
 )
-other <- "Tied: other combinations*"
+same <- "Same date as reference"
+groups <- c(diff_sources, same)
 cols <- stats::setNames(
-  c("#f47230", "#257de0", "#00b894", "#191919"), c(main_sources, other)
+  c("#f47230", "#257de0", "#00b894", "#191919", "grey75"), groups
 )
-shapes <- stats::setNames(c(16, 17, 15, 18), c(main_sources, other))
+shapes <- stats::setNames(c(16, 17, 15, 18, 16), groups)
+sizes <- stats::setNames(c(2.6, 2.6, 2.6, 3.4, 1), groups)
 
-# Subjects without a reference date have no difference. They are drawn in
-# their own panel at a placeholder position, labelled on the axis.
+# Subjects without a reference date have no difference. They are drawn at a
+# placeholder position, labelled on the axis.
 placeholder <- 1000
 panels <- c(
   "Subjects with a reference date",
@@ -128,23 +132,27 @@ plot_data <- res |>
   dplyr::mutate(
     FACET = factor(ifelse(is.na(DIFF), panels[2], panels[1]), panels),
     Y = ifelse(is.na(DIFF), placeholder, DIFF),
-    GROUP = factor(
-      ifelse(SOURCE %in% main_sources, SOURCE, other),
-      c(main_sources, other)
-    )
+    GROUP = factor(ifelse(RESULT == "Equal", same, SOURCE), groups)
   ) |>
   dplyr::arrange(FACET, Y, GROUP, USUBJID) |>
   dplyr::mutate(X = dplyr::row_number(), .by = FACET)
+with_ref <- dplyr::filter(plot_data, !is.na(DIFF))
+without_ref <- dplyr::filter(plot_data, is.na(DIFF))
+
+# Every plotted source must have a colour
+stopifnot(!anyNA(with_ref$GROUP))
+group_labels <- paste0(
+  groups, " (n = ", as.integer(table(with_ref$GROUP)[groups]), ")"
+)
 
 n_of <- function(x) sum(res$RESULT == x)
 notes <- data.frame(
-  FACET = factor(panels[c(1, 1, 1, 2)], panels),
-  X = c(1, 103, 195, 1),
-  Y = c(-40, 16, 190, placeholder + 16),
-  HJUST = c(0, 0.5, 1, 0),
+  FACET = factor(panels[c(1, 1, 2)], panels),
+  X = c(1, 195, 1),
+  Y = c(-40, 190, placeholder + 16),
+  HJUST = c(0, 1, 0),
   LABEL = c(
     paste("Earlier than reference: n =", n_of("Earlier")),
-    paste("Same date: n =", n_of("Equal")),
     paste("Later than reference: n =", n_of("Later")),
     paste0(
       "n = ", n_of("No reference date"),
@@ -156,14 +164,18 @@ notes <- data.frame(
 panel_range <- data.frame(
   FACET = factor(panels[2], panels), X = 1, Y = placeholder + c(-25, 25)
 )
+legend_title <- "Source of LSTAVLDT, where the date differs from the reference"
 
-p_diff <- ggplot2::ggplot(plot_data, ggplot2::aes(x = X, y = Y)) +
+p_diff <- ggplot2::ggplot(with_ref, ggplot2::aes(x = X, y = Y)) +
   ggplot2::geom_hline(
     data = data.frame(FACET = factor(panels[1], panels), Y = 0),
-    ggplot2::aes(yintercept = Y), colour = "grey60", linewidth = 0.4
+    ggplot2::aes(yintercept = Y), colour = "grey90", linewidth = 0.4
   ) +
   ggplot2::geom_blank(data = panel_range) +
-  ggplot2::geom_point(ggplot2::aes(colour = GROUP, shape = GROUP), size = 2) +
+  ggplot2::geom_point(
+    ggplot2::aes(colour = GROUP, shape = GROUP, size = GROUP)
+  ) +
+  ggplot2::geom_point(data = without_ref, colour = "grey50", size = 1.6) +
   ggplot2::geom_text(
     data = notes, ggplot2::aes(label = LABEL, hjust = HJUST),
     size = 3.4, colour = "black"
@@ -172,8 +184,9 @@ p_diff <- ggplot2::ggplot(plot_data, ggplot2::aes(x = X, y = Y)) +
     rows = ggplot2::vars(FACET), scales = "free_y", space = "free_y",
     labeller = ggplot2::label_wrap_gen(18)
   ) +
-  ggplot2::scale_colour_manual(values = cols) +
-  ggplot2::scale_shape_manual(values = shapes) +
+  ggplot2::scale_colour_manual(values = cols, labels = group_labels) +
+  ggplot2::scale_shape_manual(values = shapes, labels = group_labels) +
+  ggplot2::scale_size_manual(values = sizes, labels = group_labels) +
   ggplot2::scale_y_continuous(
     breaks = \(lim) if (lim[2] > 900) placeholder else seq(0, 250, 50),
     labels = \(x) ifelse(x == placeholder, "Not available", x)
@@ -186,18 +199,12 @@ p_diff <- ggplot2::ggplot(plot_data, ggplot2::aes(x = X, y = Y)) +
     ),
     x = "Subjects, ordered by difference within each panel",
     y = "Difference (days)",
-    colour = "Source of LSTAVLDT",
-    shape = "Source of LSTAVLDT",
-    caption = paste0(
-      "Tied: several sources give the same latest date.\n",
-      "* Remaining ties of disposition with adverse event start and/or ",
-      "treatment end, some also with vital signs (n = ",
-      sum(plot_data$GROUP == other), ")."
-    )
+    colour = legend_title,
+    shape = legend_title,
+    size = legend_title,
+    caption = "Tied: several sources give the same latest date."
   ) +
-  ggplot2::guides(
-    colour = ggplot2::guide_legend(nrow = 2, override.aes = list(size = 3))
-  ) +
+  ggplot2::guides(colour = ggplot2::guide_legend(ncol = 1)) +
   ggplot2::theme_minimal() +
   ggplot2::theme(
     text = ggplot2::element_text(colour = "black"),
@@ -206,6 +213,7 @@ p_diff <- ggplot2::ggplot(plot_data, ggplot2::aes(x = X, y = Y)) +
     legend.position = "top",
     legend.title.position = "top",
     legend.justification = "left",
+    legend.key.height = ggplot2::unit(0.9, "lines"),
     plot.title.position = "plot",
     plot.caption.position = "plot",
     plot.caption = ggplot2::element_text(hjust = 0),
