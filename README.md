@@ -27,6 +27,19 @@ Question 1: DSTERM is upper-cased for consistency with `pharmaversesdtm::ds`. DS
 
 Question 2: TRTSDTM, TRTEDTM and their flags match `pharmaverseadam::adsl` exactly. ITTFL follows the specification literally ("Y" if ARM is not missing), so all 306 subjects are flagged, including the 52 screen failures; excluding them would give 254. LSTAVLDT uses the sources in the assessment specification (VS, AE start, DS, TRTEDTM) rather than those in the admiral vignette, so it differs from the reference `LSTALVDT` for 115 subjects. [`compare_with_reference.R`](question_2_adam/compare_with_reference.R) reproduces the treatment-variable check: 0 differences for TRTSDTM, TRTSTMF, TRTEDTM and TRTETMF (`compare_with_reference.log`).
 
+Last known alive date: sources compared with the reference. The specification for LSTAVLDT uses different source data from the admiral ADSL template (admiral 1.5.0), which was used to build `pharmaverseadam::adsl` (`LSTALVDT`):
+
+| Source | This project (task specification) | admiral ADSL template |
+| --- | --- | --- |
+| Vital signs | yes | no |
+| Disposition | yes | no |
+| Lab tests | no | yes |
+| Adverse event end | no | yes |
+| Adverse event start | yes | yes |
+| Last treatment (valid dose) | yes | yes |
+
+These differences explain all 115 subjects whose dates differ from the reference. Details: [validation/notes.md](validation/notes.md).
+
 Question 3: the table counts subjects with treatment-emergent AEs (`TRTEMFL == "Y"`), with denominators from ADSL excluding screen failures (N = 86 / 72 / 96, overall 254). The figures use all ADAE records, as in the sample outputs: the severity bars count events (301 / 436 / 454), and the top 10 incidence uses the 225 subjects in ADAE as denominator (the ADSL safety population of 254 would be the alternative). `ae_severity_by_treatment_v2.png` is an alternative presentation of the severity plot from the same data, with an ordinal colour scale and the total per arm above each bar; the original matches the sample in the brief. Each script writes a log next to its outputs in `question_3_tlg/`.
 
 Question 4 (Python bonus) was not attempted.

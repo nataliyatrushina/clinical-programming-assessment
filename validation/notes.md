@@ -91,6 +91,30 @@ No submitted date is after the date of death. The README describes the choice of
 
 **ADSL-8.** The variables differ because the submitted version contains the DM variables and a defined set of derived variables, while the reference has a wider scope. LSTALVDT is not counted here, as it is covered by ADSL-1. ADaMIG v1.3 lists TRT01P as a required ADSL variable. A possible refinement is to add TRT01P, TRT01A and SAFFL.
 
+## Last known alive date
+
+This section extends ADSL-2 and ADSL-3. Script: [04_last_alive_date.R](04_last_alive_date.R); results, with the source for each subject: [04_last_alive_date.txt](04_last_alive_date.txt).
+
+The differences are a matter of specification. LSTAVLDT uses the sources named in the brief (vital signs, adverse event start, disposition and last treatment). The reference LSTALVDT uses the sources of the `admiral` ADSL template (adverse event start and end, laboratory tests and last treatment).
+
+![Difference in days between LSTAVLDT and the reference LSTALVDT for each subject, coloured by the source of LSTAVLDT; the 52 screen failures without a reference date are shown separately](lstavldt_difference.png)
+
+**Source of the date.** A disposition date equals LSTAVLDT for all 306 subjects. It is the only source for 71 subjects, including the 52 screen failures. For the other 235, at least one more source gives the same date, most often vital signs.
+
+**Date of death.** Three subjects have a date of death, and it is the same in DM (DTHDTC) and DS. LSTAVLDT equals the date of death for all three. No subject has an LSTAVLDT after the date of death.
+
+**Loss to follow-up, subject 01-703-1096.** LSTAVLDT is 2013-03-29, the date of the disposition record "UNABLE TO CONTACT PATIENT (LOST TO FOLLOW-UP)".
+
+| Source | Latest date | Days before the disposition date |
+| --- | --- | --- |
+| Disposition | 2013-03-29 | - |
+| Treatment end | 2013-03-16 | 13 |
+| Vital signs | 2013-02-27 | 30 |
+| Adverse event start | No records | - |
+| Laboratory tests (not a source of LSTAVLDT) | 2013-02-23 | 34 |
+
+The disposition date is 13 days after the latest date from the other LSTAVLDT sources. The subject visits dataset (SV) also has a Week 6 visit on 2013-03-29, but no vital signs, laboratory or ECG results are recorded on that date. All dates by source are in the results file. Whether such a date should count as evidence of contact is covered in [open question 3](open_questions.md#3-disposition-dates-as-a-source-for-the-last-known-alive-date).
+
 ## Adverse-event table
 
 The counts in the HTML table were compared with independently derived counts of distinct subjects with TRTEMFL = "Y" and SAFFL = "Y", by TRT01A and overall. The key is level, AESOC, AETERM and arm.
