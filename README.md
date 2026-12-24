@@ -72,6 +72,7 @@ flowchart TD
 ### Key decisions
 
 - **ITTFL** follows the specification literally ("Y" if ARM is not missing). All 306 subjects are flagged, including the 52 screen failures; excluding them would give 254.
+- In `pharmaversesdtm::dm`, screen failures have ARM = "Screen Failure" (the convention before SDTMIG v3.3) as well as ARMNRS = "SCREEN FAILURE". Since SDTMIG v3.3, ARM is left empty for subjects not assigned to an arm, and the rule would then give 254. Here, ARM is never empty, so all 306 subjects are flagged.
 - **LSTAVLDT** (last known alive date) uses the sources in the specification, which differ from those in the admiral ADSL template.
 
 ### Review against the reference
@@ -109,7 +110,7 @@ Difference in days for each subject: 191 dates are the same, 56 are later and 7 
 - [ae_severity_by_treatment_v2.png](question_3_tlg/ae_severity_by_treatment_v2.png): alternative presentation of the same data, with an ordinal colour scale and the total per arm above each bar.
 - [ae_top10_incidence.png](question_3_tlg/ae_top10_incidence.png): ten most frequent terms with 95% confidence intervals.
 
-The plot of patients by worst severity ([script](validation/05_worst_severity_plot.R), [results](validation/05_worst_severity_plot.txt)) complements the requested plot because each patient is counted once and the arms are comparable as percentages.
+The plot of patients by worst severity ([script](validation/05_worst_severity_plot.R), [results](validation/05_worst_severity_plot.txt)) complements the requested plot because each patient is counted once and the arms are comparable as percentages. It reproduces the table's counts of patients with any treatment-emergent event (65, 84 and 68 for Placebo, Xanomeline Low Dose and Xanomeline High Dose).
 
 ![Patients by worst treatment-emergent adverse event severity, as a percentage of the safety population in each arm](validation/worst_severity_by_arm.png)
 
@@ -122,7 +123,7 @@ The plot of patients by worst severity ([script](validation/05_worst_severity_pl
 
 ### Review against the reference
 
-- All 1016 counts in the table match independently derived counts, and all percentages agree within rounding. The requested figures were not compared.
+- All 1016 counts in the table match counts derived separately from the same source data, which confirms the counting logic, filters and denominators. All percentages agree within rounding. The requested figures were not compared.
 - Details: [adverse-event table](validation/notes.md#adverse-event-table) in the notes.
 
 ## Question 4: Python bonus

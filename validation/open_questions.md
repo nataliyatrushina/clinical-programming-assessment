@@ -36,8 +36,8 @@ The following statements are to be verified against the guides:
 | --- | --- | --- |
 | --SEQ ensures the uniqueness of subject records within a domain and may be any valid number | SDTMIG v3.4 | DS-1 |
 | DSSPID is a permissible variable | SDTMIG v3.4 | DS-2 |
-| ARM is null and ARMNRS gives the reason when a subject was not assigned to an arm | SDTMIG v3.4 | ADSL-5 |
-| Screen failures have "Screen Failure" in ARM | SDTMIG 3.1.2 | ADSL-5 |
+| Since SDTMIG v3.3, ARM is empty and ARMNRS gives the reason when a subject was not assigned to an arm | SDTMIG v3.3 | ADSL-5 |
+| Before SDTMIG v3.3, screen failures have "Screen Failure" in ARM | SDTMIG 3.1.2 | ADSL-5 |
 | Standard variables have defined labels | ADaMIG v1.3 | ADSL-4 |
 | TRT01P is a required ADSL variable | ADaMIG v1.3 | ADSL-8 |
 
