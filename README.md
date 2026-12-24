@@ -130,88 +130,46 @@ The plot of patients by worst severity ([script](validation/05_worst_severity_pl
 
 ## Question 4: Python bonus
 
-This optional question was added after the submission. An agent takes a free-text question about adverse events and returns the number of matching patients and their IDs.
+An agent answers free-text questions about adverse events. It returns the number of matching patients and their IDs.
 
-**The LLM is a mock.** It looks up words in a list and does not understand language. The flow (prompt, parse, execute) is complete, so a real LLM can replace the mock later.
+**How it works:** question → mock LLM → JSON → check → pandas filter → number of patients and IDs
 
-**Current status:** The agent works with a mock in place of a real language model. The mock uses a word list made from the data. It understands questions about severity, side effects and body systems, and a severity together with one of the other two, for example "mild headache".
+**Example:** "Who had a mild headache?" gives 12 patients. Both conditions must be true for the same event.
 
-**Planned next step:** Replace the mock with a small local language model, for example with Ollama. Then no API key is needed, and the questions stay on the computer. The filter does not need to change.
-
-### Files
-
-- `clinical_trial_agent.py`: column description, mock LLM, filter function and the class `ClinicalTrialDataAgent`
-- `run_examples.py`: runs three example questions and prints the results
-- `ask_question.py`: asks for your own questions and prints the results
-- `show_word_list.py`: saves all words that the mock knows in `word_list.csv` (this file is not in the repository)
-- `test_clinical_trial_agent.py`: tests for pytest
-- `adae.csv`: the input data. It is an export of `pharmaversesdtm::ae`, so it is SDTM data, although the name looks like an ADaM dataset. The task uses this name.
+```json
+[{"target_column": "AESEV", "filter_value": "MILD", "message": null},
+ {"target_column": "AETERM", "filter_value": "HEADACHE", "message": null}]
+```
 
 ### How to run it
 
-Tested with Python 3.14 on Windows. Run in PowerShell from the repository root:
+Run these commands in PowerShell from the repository root (tested with Python 3.14):
 
 ```powershell
+# Setup
 python -m venv question_4_python\.venv
 question_4_python\.venv\Scripts\Activate.ps1
 python -m pip install -r question_4_python\requirements.txt
-python question_4_python\run_examples.py
-python -m pytest question_4_python
+
+python question_4_python\run_examples.py   # 3 example questions
+python question_4_python\ask_question.py   # your own question
+python -m pytest question_4_python         # tests
 ```
 
-To ask your own question, run:
+### Question 4: teal app
 
-```powershell
-python question_4_python\ask_question.py
-```
-
-The script shows an example that you can copy, then asks for your question. Press Enter with no text to stop. To see which words the mock knows, run `python question_4_python\show_word_list.py` and open `word_list.csv`.
-
-If `adae.csv` is missing, create it in R:
-
-```r
-write.csv(pharmaversesdtm::ae, "question_4_python/adae.csv", row.names = FALSE, na = "")
-```
-
-### Approach
-
-1. **Prompt:** the description of `AESEV`, `AETERM` and `AESOC` and the question go into one text.
-2. **Parse:** the LLM returns JSON with `target_column` and `filter_value`. For a severity together with a side effect or body system, it returns a list with two of these objects. An optional `message` asks the user for missing information.
-3. **Execute:** the code checks the column and filters the data. `AESEV` and `AETERM` must match the full value; for `AESOC` a part is enough. Two conditions must be true in the same row, because one row is one event: a patient with a mild headache and a severe rash does not count for "severe headache". Each patient is counted once.
-
-### Example results
-
-| Question | Filter | Patients |
-| --- | --- | ---: |
-| Which patients had moderate adverse events? | `AESEV` = MODERATE | 136 |
-| Which patients had a headache? | `AETERM` = HEADACHE | 16 |
-| How many patients had problems with the heart? | `AESOC` = CARDIAC DISORDERS | 44 |
-
-### Limits
-
-- A question can have one severity, one side effect or one body system, or one severity together with one of the other two. Two side effects, such as "headache and nausea", are not supported, because it is not clear if this means "and" or "or".
-- The mock knows only the values in the data and a few everyday words. It ignores many other words: "women with headache" is read as `HEADACHE`. Check the filter that is shown with each result.
-- Word combinations stay together. "Neck pain" is not in the data, so it is not shortened to `PAIN`; the agent asks for another word. If the first word is a body system, the agent uses that: "eye pain" finds all patients with `EYE DISORDERS`, not only those with pain. Only the word directly before the name is checked, so "pain in the neck" is still read as `PAIN`.
-- "Itching" finds only the term `PRURITUS`, not related terms such as `APPLICATION SITE PRURITUS`.
-- Negations, comparisons and "serious" events are not supported. The agent asks the user to reformulate.
-
-## Question 4: teal app
-
-A small `teal` app for the Python agent. You type a question and click "Ask". The app shows the number of different patients, the filter and the matching rows. If the question is not clear, it shows the message of the agent and no table.
-
-The app calls the Python agent with `reticulate`, so the logic exists only once. The `teal` filter panel is hidden, because a second filter would make the numbers confusing. One patient can have several events, so the table can have more rows than patients.
-
-### How to start it
-
-1. Install the R packages with `renv::restore()` (see [Setup](#setup)).
-2. Create the Python environment `question_4_python/.venv` (see [How to run it](#how-to-run-it)).
-3. Open R in the repository root and run:
+The app shows the answer and the matching rows. It needs the Python setup above and the R packages (see [Setup](#setup)). Run this in R from the repository root:
 
 ```r
 shiny::runApp("question_4_teal")
 ```
 
-Run the tests from the repository root with `Rscript question_4_teal/test_app.R`.
+### Limits and next step
+
+- The mock uses a word list. It is not a real language model.
+- An unclear question gets a message, not a guess. The mock can still overlook words that it does not know, so check the filter in the answer.
+- The input file `adae.csv` is an export of `pharmaversesdtm::ae`.
+- The planned next step is a local language model, for example with Ollama.
 
 ## Setup
 
