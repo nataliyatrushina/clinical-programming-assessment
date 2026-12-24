@@ -134,6 +134,10 @@ This optional question was added after the submission. An agent takes a free-tex
 
 **The LLM is a mock.** It looks up words in a list and does not understand language. The flow (prompt, parse, execute) is complete, so a real LLM can replace the mock later.
 
+**Current status:** The agent works with a mock in place of a real language model. The mock uses a word list made from the data. It understands questions about severity, side effects and body systems, and a severity together with one of the other two, for example "mild headache".
+
+**Planned next step:** Replace the mock with a small local language model, for example with Ollama. Then no API key is needed, and the questions stay on the computer. The filter does not need to change.
+
 ### Files
 
 - `clinical_trial_agent.py`: column description, mock LLM, filter function and the class `ClinicalTrialDataAgent`
