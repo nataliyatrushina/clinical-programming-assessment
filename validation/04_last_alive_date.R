@@ -15,6 +15,8 @@
 #   - Difference = LSTAVLDT minus LSTALVDT, in days.
 #   - The date of death comes from DM.DTHDTC and, separately, from DS records
 #     with DSDECOD = "DEATH".
+#   - Sensitivity check: LSTAVLDT is recomputed without disposition records
+#     with DSDECOD = "LOST TO FOLLOW-UP". The submitted ADSL is only read.
 #
 # Run from the repository root.
 
@@ -277,6 +279,33 @@ last_other <- max(other_dates, na.rm = TRUE)
 last_vs <- sources[["vital signs"]][row]
 
 # ---------------------------------------------------------------------------- #
+# 5. Sensitivity check: without loss to follow-up disposition records
+is_ltfu <- ds$DSDECOD %in% "LOST TO FOLLOW-UP"
+ltfu_subjects <- unique(ds$USUBJID[is_ltfu])
+
+sources_sens <- sources
+sources_sens[["disposition"]] <- latest(ds[!is_ltfu, ], "DSSTDTC")
+sens_date <- do.call(pmax, c(unname(sources_sens), na.rm = TRUE))
+
+# Every subject keeps a date, no date is later than the submitted one, and
+# only subjects with a loss to follow-up record can change
+sens_changed <- is.na(sens_date) | sens_date != ours$LSTAVLDT
+stopifnot(
+  !anyNA(sens_date),
+  sens_date <= ours$LSTAVLDT,
+  ours$USUBJID[sens_changed] %in% ltfu_subjects
+)
+
+sens <- data.frame(
+  USUBJID = ours$USUBJID,
+  LSTAVLDT = ours$LSTAVLDT,
+  WITHOUT_LTFU = sens_date,
+  DAYS_EARLIER = as.integer(ours$LSTAVLDT - sens_date),
+  LSTALVDT = res$LSTALVDT
+) |>
+  dplyr::filter(USUBJID %in% ltfu_subjects)
+
+# ---------------------------------------------------------------------------- #
 # Save
 old <- options(width = 150)
 writeLines(utils::capture.output({
@@ -308,6 +337,13 @@ writeLines(utils::capture.output({
       as.integer(ds_date - last_other), " days earlier)\n", sep = "")
   cat("Latest vital signs date: ", format(last_vs), " (",
       as.integer(ds_date - last_vs), " days earlier)\n", sep = "")
+  cat("\n==== 5. SENSITIVITY: WITHOUT LOST TO FOLLOW-UP RECORDS ====\n")
+  cat("Disposition records left out: ", sum(is_ltfu), " (",
+      length(ltfu_subjects), " subjects)\n", sep = "")
+  cat("Subjects whose date changes: ", sum(sens_changed), " of ",
+      nrow(ours), "\n", sep = "")
+  cat("\nSubjects with a loss to follow-up record:\n")
+  print(sens, row.names = FALSE, right = FALSE)
   cat("\n==== ALL SUBJECTS ====\n")
   print(
     dplyr::select(res, USUBJID, LSTAVLDT, LSTALVDT, DIFF, SOURCE),

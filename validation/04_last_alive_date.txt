@@ -51,6 +51,15 @@ Latest disposition date: 2013-03-29
 Latest other LSTAVLDT source date: 2013-03-16 (13 days earlier)
 Latest vital signs date: 2013-02-27 (30 days earlier)
 
+==== 5. SENSITIVITY: WITHOUT LOST TO FOLLOW-UP RECORDS ====
+Disposition records left out: 2 (2 subjects)
+Subjects whose date changes: 1 of 306
+
+Subjects with a loss to follow-up record:
+ USUBJID     LSTAVLDT   WITHOUT_LTFU DAYS_EARLIER LSTALVDT  
+ 01-703-1096 2013-03-29 2013-03-16   13           2013-03-16
+ 01-705-1031 2014-05-11 2014-05-11    0           2014-05-11
+
 ==== ALL SUBJECTS ====
  USUBJID     LSTAVLDT   LSTALVDT   DIFF SOURCE                                                               
  01-701-1015 2014-07-02 2014-07-02   0  Tied: disposition + vital signs + treatment end                      

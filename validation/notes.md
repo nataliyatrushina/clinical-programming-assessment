@@ -1,6 +1,6 @@
 # Review against the pharmaverse reference datasets
 
-Note: the references to the rules of SDTMIG and ADaMIG v1.3 in this document are being verified against the guides.
+Note: the references to the rules of SDTMIG and ADaMIG v1.3 in this document are being verified against the guides; the status of each is listed in [point 5](open_questions.md#5-references-to-the-implementation-guides).
 
 This review compares the submitted version with the pharmaverse reference datasets. In every comparison, BASE is the reference and COMPARE is the submitted dataset or table. The submitted code and outputs are unchanged. The points raised in the review and their status are listed in [open_questions.md](open_questions.md).
 
@@ -117,6 +117,8 @@ The plot shows the difference in days for each subject. Source colours are used 
 | Laboratory tests (not a source of LSTAVLDT) | 2013-02-23 | 34 |
 
 The disposition date is 13 days after the latest date from the other LSTAVLDT sources. The subject visits dataset (SV) also has a Week 6 visit on 2013-03-29, but no vital signs, laboratory or ECG results are recorded on that date. All dates by source are in the results file. The specification includes all disposition records as a source; see [point 3](open_questions.md#3-disposition-dates-as-a-source-for-the-last-known-alive-date).
+
+**Sensitivity check.** Without the two "LOST TO FOLLOW-UP" disposition records, the date changes for one of the 306 subjects: for 01-703-1096, it moves 13 days earlier to 2013-03-16, which equals the reference date.
 
 ## Adverse-event table
 
