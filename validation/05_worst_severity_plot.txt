@@ -1,0 +1,28 @@
+PATIENTS BY WORST TREATMENT-EMERGENT ADVERSE EVENT SEVERITY
+
+==== 1. SUBJECTS IN ADAE WHO ARE NOT IN THE SAFETY POPULATION ====
+Subjects: 0
+
+==== 2. PATIENTS PER ARM AND GROUP ====
+ ACTARM               GROUP            n  N  pct   label   
+ Placebo              No adverse event 21 86 24.42 21 (24%)
+ Placebo              Mild             36 86 41.86 36 (42%)
+ Placebo              Moderate         24 86 27.91 24 (28%)
+ Placebo              Severe            5 86 5.81  5 (6%)  
+ Xanomeline High Dose No adverse event  4 72 5.56  4 (6%)  
+ Xanomeline High Dose Mild             20 72 27.78 20 (28%)
+ Xanomeline High Dose Moderate         40 72 55.56 40 (56%)
+ Xanomeline High Dose Severe            8 72 11.11 8 (11%) 
+ Xanomeline Low Dose  No adverse event 12 96 12.50 12 (13%)
+ Xanomeline Low Dose  Mild             21 96 21.88 21 (22%)
+ Xanomeline Low Dose  Moderate         47 96 48.96 47 (49%)
+ Xanomeline Low Dose  Severe           16 96 16.67 16 (17%)
+
+==== 3. CHECKS ====
+PASS: one record per patient in the population
+PASS: N per arm is 86, 72 and 96, with no other arm
+PASS: AESEV is MILD, MODERATE or SEVERE in every treatment-emergent record
+PASS: both methods give the same group for each of the 254 patients
+PASS: the four groups add up to N in each arm (86, 72, 96)
+PASS: patients with any treatment-emergent event are 65, 68 and 84
+PASS: these counts match the 'Treatment Emergent AEs' row of the summary table

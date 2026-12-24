@@ -46,6 +46,10 @@ The plot shows the difference in days between the two dates for each subject: 19
 
 Question 3: the table counts subjects with treatment-emergent AEs (`TRTEMFL == "Y"`), with denominators from ADSL excluding screen failures (N = 86 / 72 / 96, overall 254). The figures use all ADAE records, as in the sample outputs: the severity bars count events (301 / 436 / 454), and the top 10 incidence uses the 225 subjects in ADAE as denominator (the ADSL safety population of 254 would be the alternative). `ae_severity_by_treatment_v2.png` is an alternative presentation of the severity plot from the same data, with an ordinal colour scale and the total per arm above each bar; the original matches the sample in the brief. Each script writes a log next to its outputs in `question_3_tlg/`.
 
+The plot of patients by worst severity ([script](validation/05_worst_severity_plot.R), [results](validation/05_worst_severity_plot.txt)) complements the requested plot because each patient is counted once and the arms are comparable as percentages.
+
+![Patients by worst treatment-emergent adverse event severity, as a percentage of the safety population in each arm](validation/worst_severity_by_arm.png)
+
 Question 4 (Python bonus) was not attempted.
 
 Earlier drafts and the full working history are kept on the branch backup/pre-cleanup-2026-12-14.

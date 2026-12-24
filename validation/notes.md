@@ -132,6 +132,12 @@ The denominators (86, 72, 96 and 254) match, and all 1016 percentages agree with
 - The table excludes screen failures through ACTARM; the independent counts use SAFFL. Both give 254 subjects.
 - The table uses AETERM. AEDECOD is identical in all 1122 treatment-emergent records.
 
+## Patients by worst adverse event severity
+
+The plot of patients by worst severity ([script](05_worst_severity_plot.R), [results](05_worst_severity_plot.txt)) complements the requested plot because each patient is counted once and the arms are comparable as percentages.
+
+![Patients by worst treatment-emergent adverse event severity, as a percentage of the safety population in each arm](worst_severity_by_arm.png)
+
 ## Check of the comparison scripts
 
 Known changes were made in a temporary copy: a different DSDECOD and a deleted record in DS, a different AGE and TRTEDTM in ADSL, and a different count and percentage in the table. The scripts reported all of them.
