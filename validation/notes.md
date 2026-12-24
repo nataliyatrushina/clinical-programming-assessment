@@ -49,7 +49,7 @@ No values differ in STUDYID, DOMAIN, USUBJID, DSTERM, DSDECOD, DSCAT, VISITNUM, 
 
 ## ADSL
 
-Records are matched by USUBJID. Of the 31 shared variables, 27 are copied from DM, so their agreement is expected. The other four are derived: TRTSDTM, TRTSTMF, TRTEDTM and TRTETMF.
+Records are matched by USUBJID. Of the 31 shared variables, 27 are copied from DM, so their agreement is expected. The other four are derived: TRTSDTM, TRTSTMF, TRTEDTM and TRTETMF. A separate check of these four, [compare_with_reference.R](../question_2_adam/compare_with_reference.R), also finds 0 differences across 306 subjects ([log](../question_2_adam/compare_with_reference.log)).
 
 | No. | Difference | Classification |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Records are matched by USUBJID. Of the 31 shared variables, 27 are copied from D
 | ADSL-7 | AGEGR9 and AGEGR9N are only in the submitted version | Expected because of different inputs or specifications |
 | ADSL-8 | 25 further variables are only in the reference, including TRT01P, TRT01A and SAFFL | Uncertain |
 
-**ADSL-1.** The names differ in the order of two letters, so a comparison by name does not pair them. They were compared separately. LSTALVDT is also the name in the `admiral` template. The required name is to be confirmed against the specification.
+**ADSL-1.** The names differ in the order of two letters, so a comparison by name does not pair them. They were compared separately. LSTALVDT is also the name in the admiral ADSL template. The required name is to be confirmed against the specification.
 
 **ADSL-2.** The dates differ because the two datasets use different sources:
 
@@ -95,7 +95,7 @@ No submitted date is after the date of death. The README describes the choice of
 
 This section extends ADSL-2 and ADSL-3. Script: [04_last_alive_date.R](04_last_alive_date.R); results, with the source for each subject: [04_last_alive_date.txt](04_last_alive_date.txt).
 
-The differences are a matter of specification. LSTAVLDT uses the sources named in the brief (vital signs, adverse event start, disposition and last treatment). The reference LSTALVDT uses the sources of the `admiral` ADSL template (adverse event start and end, laboratory tests and last treatment).
+The differences are a matter of specification. LSTAVLDT uses the sources named in the brief (vital signs, adverse event start, disposition and last treatment). The reference LSTALVDT uses the sources of the admiral ADSL template (adverse event start and end, laboratory tests and last treatment). This template (admiral 1.5.0) was used to build `pharmaverseadam::adsl`.
 
 The plot shows the difference in days for each subject. Source colours are used only for the 63 subjects whose date differs from the reference (56 later, 7 earlier). The 191 subjects with the same date are light grey, and the 52 screen failures, which have no reference date, are shown separately.
 

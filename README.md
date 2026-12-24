@@ -2,6 +2,20 @@
 
 # Clinical programming assessment
 
+This repository contains R programs that map raw disposition data to SDTM, derive an ADaM subject-level dataset, and summarise adverse events in a table and figures. The results are reviewed against the pharmaverse reference datasets.
+
+## Contents
+
+- [Repository structure](#repository-structure)
+- [Question 1: SDTM disposition](#question-1-sdtm-disposition)
+- [Question 2: ADaM ADSL](#question-2-adam-adsl)
+- [Question 3: Adverse event tables and figures](#question-3-adverse-event-tables-and-figures)
+- [Question 4: Python bonus](#question-4-python-bonus)
+- [Setup](#setup)
+- [Use of AI tools](#use-of-ai-tools)
+
+## Repository structure
+
 | Folder and script | Inputs and purpose | Expected result |
 | --- | --- | --- |
 | [1 · SDTM disposition](question_1_sdtm/01_create_ds_domain.R) | Map raw disposition records from `pharmaverseraw::ds_raw` to standardised terms with `sdtm.oak`. | DS dataset with one record per disposition event |
@@ -10,7 +24,20 @@
 | [3 · Safety figures](question_3_tlg/02_create_visualizations.R) | Plot severity by treatment and the ten most frequent adverse event terms with 95% confidence intervals using `ggplot2`. | `ae_severity_by_treatment.png`, `ae_top10_incidence.png` |
 | 4 · Python bonus, optional | Not attempted. | – |
 
-DS supports subject disposition reporting; the flow below is derived directly from the DS output.
+The R questions are independent of each other. The review is described in [validation/notes.md](validation/notes.md).
+
+## Question 1: SDTM disposition
+
+### Approach
+
+- Map the raw disposition records (`pharmaverseraw::ds_raw`) to the DS domain with `sdtm.oak`.
+- Standardise terms with the study controlled terminology in [sdtm_ct.csv](sdtm_ct.csv).
+
+### Outputs
+
+- [ds.csv](question_1_sdtm/ds.csv): DS dataset with one record per disposition event ([log](question_1_sdtm/run.log)).
+
+DS supports subject disposition reporting; the flow below is derived directly from the DS output ([script](question_1_sdtm/02_disposition_flow.R)).
 
 ```mermaid
 flowchart TD
@@ -21,13 +48,39 @@ flowchart TD
   E -.- F["Reasons<br/>Adverse Event: 92<br/>Withdrawal by Subject: 27<br/>Study Terminated by Sponsor: 7<br/>Protocol Violation: 6<br/>Lack of Efficacy: 4<br/>Death: 3<br/>Physician Decision: 3<br/>Lost to Follow-Up: 2"]
 ```
 
-The R questions are independent. Question 2 uses the packaged DS data. The Question 3 table uses `pharmaverseadam::adae` and `pharmaverseadam::adsl`; the figures use `pharmaverseadam::adae`.
+### Key decisions
 
-Question 1: DSTERM is upper-cased for consistency with `pharmaversesdtm::ds`. DSSEQ differs from the reference only where two records share a DSSTDTC (ties are broken by DSTERM).
+- DSTERM is upper-cased for consistency with `pharmaversesdtm::ds`.
+- DSSEQ is assigned within each subject after sorting by DSSTDTC; ties are broken by DSTERM.
 
-Question 2: TRTSDTM, TRTEDTM and their flags match `pharmaverseadam::adsl` exactly. ITTFL follows the specification literally ("Y" if ARM is not missing), so all 306 subjects are flagged, including the 52 screen failures; excluding them would give 254. LSTAVLDT uses the sources in the assessment specification (VS, AE start, DS, TRTEDTM) rather than those in the admiral vignette, so it differs from the reference `LSTALVDT` for 115 subjects. [`compare_with_reference.R`](question_2_adam/compare_with_reference.R) reproduces the treatment-variable check: 0 differences for TRTSDTM, TRTSTMF, TRTEDTM and TRTETMF (`compare_with_reference.log`).
+### Review against the reference
 
-Last known alive date: sources compared with the reference. The specification for LSTAVLDT uses different source data from the admiral ADSL template (admiral 1.5.0), which was used to build `pharmaverseadam::adsl` (`LSTALVDT`):
+- All 850 records match `pharmaversesdtm::ds`. Among the shared variables, only DSSEQ values differ (274 records in 137 subjects), always where records of a subject share the same DSSTDTC.
+- Details: [DS](validation/notes.md#ds) in the notes.
+
+## Question 2: ADaM ADSL
+
+### Approach
+
+- Start with demographics (DM) and derive the analysis variables with `admiral`. The brief refers to the [admiral ADSL article (vignette)](https://pharmaverse.github.io/admiral/cran-release/articles/adsl.html) for guidance.
+- Use VS, EX, DS and AE from `pharmaversesdtm`; DS is the packaged dataset, not the Question 1 output.
+
+### Outputs
+
+- [adsl.csv](question_2_adam/adsl.csv) and [adsl.rds](question_2_adam/adsl.rds): ADSL dataset with one row per subject, 306 in total ([log](question_2_adam/run.log)).
+
+### Key decisions
+
+- **ITTFL** follows the specification literally ("Y" if ARM is not missing). All 306 subjects are flagged, including the 52 screen failures; excluding them would give 254.
+- **LSTAVLDT** (last known alive date) uses the sources in the specification, which differ from those in the admiral ADSL template.
+
+### Review against the reference
+
+- All 306 subjects match `pharmaverseadam::adsl`, and no values differ in the 31 shared variables. This includes TRTSDTM, TRTSTMF, TRTEDTM and TRTETMF, which are also checked separately ([script](question_2_adam/compare_with_reference.R), [log](question_2_adam/compare_with_reference.log)).
+- LSTAVLDT differs from the reference `LSTALVDT` for 115 subjects. The different sources explain all 115.
+- Details: [ADSL](validation/notes.md#adsl) and [last known alive date](validation/notes.md#last-known-alive-date) in the notes.
+
+Sources of the last known alive date:
 
 | Source | This project (task specification) | admiral ADSL template |
 | --- | --- | --- |
@@ -38,21 +91,43 @@ Last known alive date: sources compared with the reference. The specification fo
 | Adverse event start | yes | yes |
 | Last treatment (valid dose) | yes | yes |
 
-These differences explain all 115 subjects whose dates differ from the reference. Details: [validation/notes.md](validation/notes.md).
-
-The plot shows the difference in days between the two dates for each subject: 191 dates are the same, 56 are later and 7 are earlier than the reference, and the 52 screen failures have no reference date.
+Difference in days for each subject: 191 dates are the same, 56 are later and 7 are earlier than the reference, and the 52 screen failures have no reference date.
 
 ![Difference in days between LSTAVLDT and the reference LSTALVDT for each subject; source colours mark the 63 subjects whose date differs](validation/lstavldt_difference.png)
 
-Question 3: the table counts subjects with treatment-emergent AEs (`TRTEMFL == "Y"`), with denominators from ADSL excluding screen failures (N = 86 / 72 / 96, overall 254). The figures use all ADAE records, as in the sample outputs: the severity bars count events (301 / 436 / 454), and the top 10 incidence uses the 225 subjects in ADAE as denominator (the ADSL safety population of 254 would be the alternative). `ae_severity_by_treatment_v2.png` is an alternative presentation of the severity plot from the same data, with an ordinal colour scale and the total per arm above each bar; the original matches the sample in the brief. Each script writes a log next to its outputs in `question_3_tlg/`.
+## Question 3: Adverse event tables and figures
+
+### Approach
+
+- Summarise treatment-emergent adverse events with `gtsummary`, using `pharmaverseadam::adae` and `pharmaverseadam::adsl`.
+- Plot severity by treatment and the ten most frequent terms with `ggplot2`, using `pharmaverseadam::adae`.
+
+### Outputs
+
+- [ae_summary_table.html](question_3_tlg/ae_summary_table.html): summary table by actual treatment and overall ([log](question_3_tlg/01_create_ae_summary_table.log)).
+- [ae_severity_by_treatment.png](question_3_tlg/ae_severity_by_treatment.png): severity by treatment, matching the sample in the brief ([log for the figures](question_3_tlg/02_create_visualizations.log)).
+- [ae_severity_by_treatment_v2.png](question_3_tlg/ae_severity_by_treatment_v2.png): alternative presentation of the same data, with an ordinal colour scale and the total per arm above each bar.
+- [ae_top10_incidence.png](question_3_tlg/ae_top10_incidence.png): ten most frequent terms with 95% confidence intervals.
 
 The plot of patients by worst severity ([script](validation/05_worst_severity_plot.R), [results](validation/05_worst_severity_plot.txt)) complements the requested plot because each patient is counted once and the arms are comparable as percentages.
 
 ![Patients by worst treatment-emergent adverse event severity, as a percentage of the safety population in each arm](validation/worst_severity_by_arm.png)
 
-Question 4 (Python bonus) was not attempted.
+### Key decisions
 
-Earlier drafts and the full working history are kept on the branch backup/pre-cleanup-2026-12-14.
+- **Table:** counts subjects with treatment-emergent events (`TRTEMFL == "Y"`). Denominators come from ADSL and exclude screen failures: N = 86 / 72 / 96 for Placebo / Xanomeline High Dose / Xanomeline Low Dose, overall 254.
+- **Requested figures:** use all ADAE records, as in the sample outputs.
+  - The severity bars count events (301 / 436 / 454, in the same arm order).
+  - The top 10 incidence uses the 225 subjects in ADAE as denominator; the ADSL safety population of 254 would be the alternative.
+
+### Review against the reference
+
+- All 1016 counts in the table match independently derived counts, and all percentages agree within rounding. The requested figures were not compared.
+- Details: [adverse-event table](validation/notes.md#adverse-event-table) in the notes.
+
+## Question 4: Python bonus
+
+This optional question was not attempted.
 
 ## Setup
 
