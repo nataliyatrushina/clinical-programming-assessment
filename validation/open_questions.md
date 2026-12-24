@@ -41,7 +41,7 @@ The following statements are to be verified against the guides:
 | Standard variables have defined labels | ADaMIG v1.3 | ADSL-4 |
 | TRT01P is a required ADSL variable | ADaMIG v1.3 | ADSL-8 |
 
-Secondary source for the SDTMIG v3.3 change on ARM: Pinnacle 21, ["Mapping Considerations for Screen Failure, Not Assigned, and Not Treated Subjects"](https://pinnacle21.com/blog/mapping-considerations-screen-failure-not-assigned-and-not-treated-subjects) (2020). The statement is still to be verified against the implementation guide itself.
+Secondary source for both statements on ARM, the rule up to SDTMIG v3.2 (ARM populated for screen failures) and the change from SDTMIG v3.3 (ARM empty, reason in ARMNRS): Pinnacle 21 (now Certara), ["Mapping Considerations for Screen Failure, Not Assigned, and Not Treated Subjects"](https://www.certara.com/blog/mapping-considerations-for-screen-failure-not-assigned-and-not-treated-subjects/) (2020). Both statements are still to be verified against the guides themselves.
 
 **Status:** open; to be verified.
 
