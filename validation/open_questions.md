@@ -39,14 +39,14 @@ The following statements refer to the guides:
 | --SEQ ensures the uniqueness of subject records within a domain and may be any valid number | SDTMIG v3.4, section 6.2.4, page 156 | DS-1 | Verified |
 | DSSPID is a permissible variable | SDTMIG v3.4, section 6.2.4, page 156 | DS-2 | Verified |
 | The disposition date is the date the phase was completed | SDTMIG v3.4, section 6.2.4, DS assumption 4b | Point 3 | Verified |
-| Since SDTMIG v3.3, ARM is empty and ARMNRS gives the reason when a subject was not assigned to an arm | SDTMIG v3.3 | ADSL-5 | To be verified |
-| Before SDTMIG v3.3, screen failures have "Screen Failure" in ARM | SDTMIG 3.1.2 | ADSL-5 | To be verified |
+| Since SDTMIG v3.3, ARM is empty and ARMNRS gives the reason when a subject was not assigned to an arm | SDTMIG v3.4, DM section, page 64, rows ARM, ACTARM and ARMNRS | ADSL-5 | Verified |
+| Before SDTMIG v3.3, screen failures have "Screen Failure" in ARM | SDTMIG 3.1.2 | ADSL-5 | Supported by the secondary source only |
 | Standard variables have defined labels | ADaMIG v1.3 | ADSL-4 | To be verified |
 | TRT01P is a required ADSL variable | ADaMIG v1.3 | ADSL-8 | To be verified |
 
-Secondary source for both statements on ARM, the rule up to SDTMIG v3.2 (ARM populated for screen failures) and the change from SDTMIG v3.3 (ARM empty, reason in ARMNRS): Pinnacle 21 (now Certara), ["Mapping Considerations for Screen Failure, Not Assigned, and Not Treated Subjects"](https://www.certara.com/blog/mapping-considerations-for-screen-failure-not-assigned-and-not-treated-subjects/) (2020). Both statements are still to be verified against the guides themselves.
+Secondary source for both statements on ARM, the rule up to SDTMIG v3.2 (ARM populated for screen failures) and the change from SDTMIG v3.3 (ARM empty, reason in ARMNRS): Pinnacle 21 (now Certara), ["Mapping Considerations for Screen Failure, Not Assigned, and Not Treated Subjects"](https://www.certara.com/blog/mapping-considerations-for-screen-failure-not-assigned-and-not-treated-subjects/) (2020). The current rule is verified in SDTMIG v3.4; the rule before v3.3, and v3.3 as the version of the change, are supported by this source only.
 
-**Status:** open; three statements are verified and four are still to be verified.
+**Status:** open; four statements are verified, one is supported by the secondary source only and two are still to be verified.
 
 ## Choices made in the comparisons
 
