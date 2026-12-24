@@ -7,6 +7,7 @@
 !/question_*/*.R
 !/question_4_python/*.py
 !/question_4_python/requirements.txt
+!/question_4_python/adae.csv
 !/validation/
 !/validation/*
 !/renv.lock

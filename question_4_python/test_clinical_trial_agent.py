@@ -1,0 +1,255 @@
+"""Tests for the agent. Run: python -m pytest question_4_python"""
+
+import json
+
+import pandas as pd
+import pytest
+
+from ask_question import EXAMPLES
+from clinical_trial_agent import (
+    EVERYDAY_WORDS,
+    SCHEMA,
+    UNKNOWN_WORD,
+    ClinicalTrialDataAgent,
+    MockLLM,
+    build_prompt,
+    filter_subjects,
+    load_data,
+    parse_answer,
+)
+
+
+@pytest.fixture(scope="module")
+def ae():
+    return load_data()
+
+
+@pytest.fixture(scope="module")
+def agent(ae):
+    return ClinicalTrialDataAgent(ae)
+
+
+# Data
+
+def test_data_size(ae):
+    assert len(ae) == 1191
+    assert ae["USUBJID"].nunique() == 225
+    assert ae["AESEV"].nunique() == 3
+    assert ae["AESOC"].nunique() == 23
+    assert ae["AETERM"].nunique() == 242
+
+
+def test_everyday_words_point_to_real_values(ae):
+    for column, value in EVERYDAY_WORDS.values():
+        assert value in set(ae[column])
+
+
+# Prompt
+
+def test_prompt_has_columns_and_question():
+    prompt = build_prompt("Who had a headache?")
+    assert all(column in prompt for column in SCHEMA)
+    assert "Who had a headache?" in prompt
+
+
+# Filter
+
+@pytest.mark.parametrize("column, value", [
+    ("AESEV", "MODERATE"),
+    ("AETERM", "HEADACHE"),
+    ("AESOC", "CARDIAC DISORDERS"),
+])
+def test_filter_matches_a_separate_count(ae, column, value):
+    # Count again with a plain Python loop, without the pandas filter.
+    expected = {i for i, v in zip(ae["USUBJID"], ae[column]) if v == value}
+    result = filter_subjects(ae, column, value)
+    assert result["subjects"] == sorted(expected)
+    assert result["count"] == len(expected) > 0
+
+
+def test_filter_ignores_capital_letters(ae):
+    assert filter_subjects(ae, "AESEV", "moderate") == filter_subjects(
+        ae, "AESEV", "MODERATE"
+    )
+
+
+def test_part_is_enough_only_for_aesoc(ae):
+    assert filter_subjects(ae, "AESOC", "cardiac") == filter_subjects(
+        ae, "AESOC", "CARDIAC DISORDERS"
+    )
+    assert filter_subjects(ae, "AETERM", "headach")["count"] == 0
+    assert filter_subjects(ae, "AESEV", "moder")["count"] == 0
+
+
+def test_no_patient_is_not_an_error(ae):
+    assert filter_subjects(ae, "AETERM", "BROKEN WING") == {
+        "count": 0, "subjects": []
+    }
+
+
+def test_wrong_column_is_an_error(ae):
+    with pytest.raises(ValueError, match="Column not allowed"):
+        filter_subjects(ae, "USUBJID", "01-701-1015")
+
+
+@pytest.mark.parametrize("value", ["", "  ", None, 5])
+def test_bad_value_is_an_error(ae, value):
+    with pytest.raises(ValueError):
+        filter_subjects(ae, "AESOC", value)
+
+
+# Mock LLM
+
+@pytest.mark.parametrize("question, column, value", [
+    ("Which patients had moderate adverse events?",
+     "AESEV", "MODERATE"),
+    ("Who had HEADACHES?", "AETERM", "HEADACHE"),
+    ("Who had itching?", "AETERM", "PRURITUS"),
+    ("Who had a skin rash?", "AETERM", "RASH"),
+    ("Who had cardiac events?", "AESOC", "CARDIAC DISORDERS"),
+    ("Who had heart problems?", "AESOC", "CARDIAC DISORDERS"),
+    ("Who had Parkinson's disease?", "AETERM", "PARKINSON'S DISEASE"),
+    # The longest name wins.
+    ("Who had application site pruritus?", "AETERM", "APPLICATION SITE PRURITUS"),
+    ("Who had a heart attack?", "AETERM", "MYOCARDIAL INFARCTION"),
+    # A full AETERM name comes before a single AESOC word.
+    ("Who had a skin ulcer?", "AETERM", "SKIN ULCER"),
+    ("Who had a rash on the skin?", "AETERM", "RASH"),
+    # Almost the same name in two columns.
+    ("Who had a cardiac disorder?", "AETERM", "CARDIAC DISORDER"),
+    ("Who had cardiac disorders?", "AESOC", "CARDIAC DISORDERS"),
+])
+def test_mock_finds_column_and_value(ae, question, column, value):
+    answer = json.loads(MockLLM(ae)(build_prompt(question)))
+    assert (answer["target_column"], answer["filter_value"]) == (column, value)
+
+
+@pytest.mark.parametrize("question, column", [
+    ("Show me the severity.", "AESEV"),
+    ("How severe were the events?", "AESEV"),
+    ("Which body system?", "AESOC"),
+    ("Who had side effects?", "AETERM"),
+])
+def test_general_word_asks_for_the_value(agent, question, column):
+    result = agent.ask(question)
+    assert result["target_column"] == column
+    assert result["filter_value"] is None
+    assert result["count"] is None
+    assert result["message"].startswith("Which")
+
+
+@pytest.mark.parametrize("question", [
+    "What is the weather today?",
+    "",
+    "Who had headache and nausea?",
+    "What severity was the headache?",
+    "Who had respiratory infections?",
+    "Who did not have a headache?",
+    "Who had events worse than mild?",
+    "Who had serious events?",
+])
+def test_unknown_or_unclear_question_is_not_guessed(agent, question):
+    result = agent.ask(question)
+    assert result["target_column"] is None
+    assert result["count"] is None
+    assert result["message"]
+
+
+def test_word_combination_stays_together(agent):
+    # "neck pain" is not in the data and "neck" is not a body system.
+    result = agent.ask("Who had neck pain?")
+    assert result["message"] == UNKNOWN_WORD
+    assert result["count"] is None
+    # Normal words before a name are not part of the name.
+    for question in ("Who had pain?", "Who had a pain?", "Had anyone any pain?"):
+        assert agent.ask(question)["filter_value"] == "PAIN"
+    # The full name is in the data.
+    assert agent.ask("Who had back pain?")["filter_value"] == "BACK PAIN"
+    # "eye pain" is not in the data, but "eye" is a body system.
+    assert agent.ask("Who had eye pain?")["filter_value"] == "EYE DISORDERS"
+
+
+@pytest.mark.parametrize("question", EXAMPLES)
+def test_example_questions_work(agent, question):
+    result = agent.ask(question)
+    assert result["message"] is None
+    assert result["count"] > 0
+
+
+# Severity together with a side effect or a body system
+
+@pytest.mark.parametrize("question, severity, column, value", [
+    ("Who had a severe headache?", "SEVERE", "AETERM", "HEADACHE"),
+    ("Who had a mild headache?", "MILD", "AETERM", "HEADACHE"),
+    ("Who had a headache of mild severity?", "MILD", "AETERM", "HEADACHE"),
+    ("Who had a mild skin disorder?", "MILD", "AESOC",
+     "SKIN AND SUBCUTANEOUS TISSUE DISORDERS"),
+])
+def test_two_conditions(ae, agent, question, severity, column, value):
+    # The LLM returns a list with two objects.
+    answer = json.loads(agent.llm(build_prompt(question)))
+    assert [(a["target_column"], a["filter_value"]) for a in answer] == [
+        ("AESEV", severity), (column, value)
+    ]
+    # Count again with a plain Python loop.
+    rows = zip(ae["USUBJID"], ae["AESEV"], ae[column])
+    expected = {i for i, s, v in rows if s == severity and v == value}
+    result = agent.ask(question)
+    assert result["subjects"] == sorted(expected)
+    assert f"{column} = {value}" in result["filter"]
+    assert f"AESEV = {severity}" in result["filter"]
+
+
+def test_both_conditions_must_be_in_the_same_row():
+    small = pd.DataFrame({
+        "USUBJID": ["P1", "P1", "P2"],
+        "AESEV": ["MILD", "SEVERE", "SEVERE"],
+        "AETERM": ["HEADACHE", "RASH", "HEADACHE"],
+        "AESOC": ["NERVOUS SYSTEM DISORDERS",
+                  "SKIN AND SUBCUTANEOUS TISSUE DISORDERS",
+                  "NERVOUS SYSTEM DISORDERS"],
+    })
+    # P1 has a mild headache and a severe rash, but no severe headache.
+    result = ClinicalTrialDataAgent(small).ask("Who had a severe headache?")
+    assert result["subjects"] == ["P2"]
+
+
+@pytest.mark.parametrize("question", [
+    "Who had a mild headache and nausea?",
+    "Who had a mild or severe headache?",
+    "Who had mild neck pain?",
+])
+def test_unclear_combination_is_not_guessed(agent, question):
+    result = agent.ask(question)
+    assert result["count"] is None
+    assert result["message"]
+
+
+def test_two_side_effects_from_llm_are_an_error():
+    one = '{"target_column": "AETERM", "filter_value": "RASH"}'
+    with pytest.raises(ValueError, match="exactly one severity"):
+        parse_answer(f"[{one}, {one}]")
+
+
+# Agent with another LLM
+
+def test_llm_can_be_replaced(ae):
+    def other_llm(prompt):
+        return '{"target_column": "AESEV", "filter_value": "severe"}'
+
+    result = ClinicalTrialDataAgent(ae, llm=other_llm).ask("Any question")
+    assert result["count"] == filter_subjects(ae, "AESEV", "SEVERE")["count"]
+
+
+def test_wrong_column_from_llm_is_an_error(ae):
+    def bad_llm(prompt):
+        return '{"target_column": "AGE", "filter_value": "50"}'
+
+    with pytest.raises(ValueError, match="Column not allowed"):
+        ClinicalTrialDataAgent(ae, llm=bad_llm).ask("Any question")
+
+
+@pytest.mark.parametrize("text", ["no JSON", "[]", '{"target_column": "AESEV"}'])
+def test_bad_llm_answer_is_an_error(text):
+    with pytest.raises(ValueError):
+        parse_answer(text)

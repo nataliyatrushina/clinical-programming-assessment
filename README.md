@@ -22,7 +22,7 @@ This repository contains R programs that map raw disposition data to SDTM, deriv
 | [2 · ADaM subject data](question_2_adam/create_adsl.R) | Start with demographics (DM) and use VS, EX, DS and AE from `pharmaversesdtm` to derive analysis variables with `admiral`. | ADSL dataset with one row per subject |
 | [3 · Safety table](question_3_tlg/01_create_ae_summary_table.R), separate scripts for the table and figures| Summarise treatment-emergent adverse events by actual treatment and overall with `gtsummary`. | `ae_summary_table.html` |
 | [3 · Safety figures](question_3_tlg/02_create_visualizations.R) | Plot severity by treatment and the ten most frequent adverse event terms with 95% confidence intervals using `ggplot2`. | `ae_severity_by_treatment.png`, `ae_top10_incidence.png` |
-| 4 · Python bonus, optional | Not attempted. | – |
+| [4 · Python bonus, optional](question_4_python/clinical_trial_agent.py) | Turn a free-text question about adverse events into a pandas filter, currently with a mock LLM. | Number of matching patients and their IDs |
 
 The R questions are independent of each other. The review is described in [validation/notes.md](validation/notes.md).
 
@@ -128,7 +128,66 @@ The plot of patients by worst severity ([script](validation/05_worst_severity_pl
 
 ## Question 4: Python bonus
 
-This optional question was not attempted.
+This optional question was added after the submission. An agent takes a free-text question about adverse events and returns the number of matching patients and their IDs.
+
+**The LLM is a mock.** It looks up words in a list and does not understand language. The flow (prompt, parse, execute) is complete, so a real LLM can replace the mock later.
+
+### Files
+
+- `clinical_trial_agent.py`: column description, mock LLM, filter function and the class `ClinicalTrialDataAgent`
+- `run_examples.py`: runs three example questions and prints the results
+- `ask_question.py`: asks for your own questions and prints the results
+- `show_word_list.py`: saves all words that the mock knows in `word_list.csv` (this file is not in the repository)
+- `test_clinical_trial_agent.py`: tests for pytest
+- `adae.csv`: the input data. It is an export of `pharmaversesdtm::ae`, so it is SDTM data, although the name looks like an ADaM dataset. The task uses this name.
+
+### How to run it
+
+Tested with Python 3.14 on Windows. Run in PowerShell from the repository root:
+
+```powershell
+python -m venv question_4_python\.venv
+question_4_python\.venv\Scripts\Activate.ps1
+python -m pip install -r question_4_python\requirements.txt
+python question_4_python\run_examples.py
+python -m pytest question_4_python
+```
+
+To ask your own question, run:
+
+```powershell
+python question_4_python\ask_question.py
+```
+
+The script shows an example that you can copy, then asks for your question. Press Enter with no text to stop. To see which words the mock knows, run `python question_4_python\show_word_list.py` and open `word_list.csv`.
+
+If `adae.csv` is missing, create it in R:
+
+```r
+write.csv(pharmaversesdtm::ae, "question_4_python/adae.csv", row.names = FALSE, na = "")
+```
+
+### Approach
+
+1. **Prompt:** the description of `AESEV`, `AETERM` and `AESOC` and the question go into one text.
+2. **Parse:** the LLM returns JSON with `target_column` and `filter_value`. For a severity together with a side effect or body system, it returns a list with two of these objects. An optional `message` asks the user for missing information.
+3. **Execute:** the code checks the column and filters the data. `AESEV` and `AETERM` must match the full value; for `AESOC` a part is enough. Two conditions must be true in the same row, because one row is one event: a patient with a mild headache and a severe rash does not count for "severe headache". Each patient is counted once.
+
+### Example results
+
+| Question | Filter | Patients |
+| --- | --- | ---: |
+| Which patients had moderate adverse events? | `AESEV` = MODERATE | 136 |
+| Which patients had a headache? | `AETERM` = HEADACHE | 16 |
+| How many patients had problems with the heart? | `AESOC` = CARDIAC DISORDERS | 44 |
+
+### Limits
+
+- A question can have one severity, one side effect or one body system, or one severity together with one of the other two. Two side effects, such as "headache and nausea", are not supported, because it is not clear if this means "and" or "or".
+- The mock knows only the values in the data and a few everyday words. It ignores many other words: "women with headache" is read as `HEADACHE`. Check the filter that is shown with each result.
+- Word combinations stay together. "Neck pain" is not in the data, so it is not shortened to `PAIN`; the agent asks for another word. If the first word is a body system, the agent uses that: "eye pain" finds all patients with `EYE DISORDERS`, not only those with pain. Only the word directly before the name is checked, so "pain in the neck" is still read as `PAIN`.
+- "Itching" finds only the term `PRURITUS`, not related terms such as `APPLICATION SITE PRURITUS`.
+- Negations, comparisons and "serious" events are not supported. The agent asks the user to reformulate.
 
 ## Setup
 
