@@ -87,7 +87,8 @@ app <- teal::init(
       server = question_server,
       datanames = NULL # hides the filter panel
     )
-  )
+  ),
+  reporter = NULL # hides the report menu and button
 )
 
 shiny::shinyApp(app$ui, app$server)
