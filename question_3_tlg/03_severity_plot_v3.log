@@ -2,20 +2,20 @@
 1              Placebo     MILD  219 72.757475 109.5 219 (73%)
 2              Placebo MODERATE   74 24.584718 256.0  74 (25%)
 3              Placebo   SEVERE    8  2.657807 297.0    8 (3%)
-4 Xanomeline High Dose     MILD  300 68.807339 150.0 300 (69%)
-5 Xanomeline High Dose MODERATE  126 28.899083 363.0 126 (29%)
-6 Xanomeline High Dose   SEVERE   10  2.293578 431.0   10 (2%)
-7  Xanomeline Low Dose     MILD  251 55.286344 125.5 251 (55%)
-8  Xanomeline Low Dose MODERATE  178 39.207048 340.0 178 (39%)
-9  Xanomeline Low Dose   SEVERE   25  5.506608 441.5   25 (6%)
+4  Xanomeline Low Dose     MILD  251 55.286344 125.5 251 (55%)
+5  Xanomeline Low Dose MODERATE  178 39.207048 340.0 178 (39%)
+6  Xanomeline Low Dose   SEVERE   25  5.506608 441.5   25 (6%)
+7 Xanomeline High Dose     MILD  300 68.807339 150.0 300 (69%)
+8 Xanomeline High Dose MODERATE  126 28.899083 363.0 126 (29%)
+9 Xanomeline High Dose   SEVERE   10  2.293578 431.0   10 (2%)
                 ACTARM n_ae pct_sum pct_sum_as_printed
 1              Placebo  301     100                101
-2 Xanomeline High Dose  436     100                100
-3  Xanomeline Low Dose  454     100                100
+2  Xanomeline Low Dose  454     100                100
+3 Xanomeline High Dose  436     100                100
                 ACTARM n_subj
 1              Placebo     86
-2 Xanomeline High Dose     72
-3  Xanomeline Low Dose     96
+2  Xanomeline Low Dose     96
+3 Xanomeline High Dose     72
 R version 4.6.2 (2026-10-29 ucrt)
 Platform: x86_64-w64-mingw32/x64
 Running under: Windows 11 x64 (build 26300)

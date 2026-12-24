@@ -20,6 +20,7 @@ Each difference is classified as a deliberate choice, expected because of differ
 - The adverse-event check uses the same source dataset as the table. It is a check of counting logic, filters and denominators, not of the content of ADAE.
 - The figures were not compared.
 - Variables without a counterpart in the reference were not checked against it.
+- Plots on this branch show the treatment arms in order of increasing dose (Placebo, Xanomeline Low Dose, Xanomeline High Dose), while the submitted outputs on main use alphabetical order.
 
 The comparisons were run with R 4.6.2 and the package versions recorded in `renv.lock`, including `diffdf` 1.1.2. To repeat them, run `renv::restore()` once and then the scripts from the repository root.
 

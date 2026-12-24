@@ -8,7 +8,8 @@
 #   - validation/worst_severity_by_arm.png: one stacked 100% bar per arm
 #
 # Rules:
-#   - Population: SAFFL == "Y" in ADSL, by actual arm (ACTARM).
+#   - Population: SAFFL == "Y" in ADSL, by actual arm (ACTARM). Arms are
+#     shown in order of increasing dose.
 #   - Events: TRTEMFL == "Y" in ADAE. Each patient is counted once, at the
 #     most severe AESEV (MILD < MODERATE < SEVERE).
 #   - Patients in the population without such an event form the group
@@ -21,7 +22,8 @@
 out_txt <- "validation/05_worst_severity_plot.txt"
 out_png <- "validation/worst_severity_by_arm.png"
 
-arms <- c("Placebo", "Xanomeline High Dose", "Xanomeline Low Dose")
+# Arms in order of increasing dose
+arms <- c("Placebo", "Xanomeline Low Dose", "Xanomeline High Dose")
 sev_levels <- c("MILD", "MODERATE", "SEVERE")
 groups <- c("No adverse event", "Mild", "Moderate", "Severe")
 
@@ -53,8 +55,8 @@ check(
   !anyDuplicated(pop$USUBJID)
 )
 check(
-  "N per arm is 86, 72 and 96, with no other arm",
-  identical(as.integer(big_n), c(86L, 72L, 96L)) && sum(big_n) == nrow(pop)
+  "N per arm is 86, 96 and 72, with no other arm",
+  identical(as.integer(big_n), c(86L, 96L, 72L)) && sum(big_n) == nrow(pop)
 )
 check(
   "AESEV is MILD, MODERATE or SEVERE in every treatment-emergent record",
@@ -131,8 +133,8 @@ table_any <- stats::setNames(as.integer(sub(" .*", "", any_cells)), table_arms)
 with_event <- counts[counts$GROUP != groups[1], ]
 any_event <- as.integer(tapply(with_event$n, with_event$ACTARM, sum))
 check(
-  "patients with any treatment-emergent event are 65, 68 and 84",
-  identical(any_event, c(65L, 68L, 84L))
+  "patients with any treatment-emergent event are 65, 84 and 68",
+  identical(any_event, c(65L, 84L, 68L))
 )
 check(
   "these counts match the 'Treatment Emergent AEs' row of the summary table",

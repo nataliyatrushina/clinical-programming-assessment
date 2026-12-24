@@ -18,11 +18,21 @@
 #     Labels are rounded to whole numbers, so the printed values of a bar can
 #     add up to 99% or 101%; the unrounded values add up to 100%.
 #   - N: subjects per actual arm with SAFFL == "Y" in ADSL.
+#   - Arms are shown in order of increasing dose.
 
 # ---------------------------------------------------------------------------- #
 # Inputs
-adae <- pharmaverseadam::adae
-adsl <- pharmaverseadam::adsl
+# Arms in order of increasing dose
+arms <- c("Placebo", "Xanomeline Low Dose", "Xanomeline High Dose")
+
+adae <- pharmaverseadam::adae |>
+  dplyr::mutate(ACTARM = factor(ACTARM, levels = arms))
+adsl <- pharmaverseadam::adsl |>
+  dplyr::filter(SAFFL == "Y") |>
+  dplyr::mutate(ACTARM = factor(ACTARM, levels = arms))
+
+# Check: every record belongs to one of the three arms
+stopifnot(!anyNA(adae$ACTARM), !anyNA(adsl$ACTARM))
 
 # ---------------------------------------------------------------------------- #
 # Counts and labels
@@ -48,13 +58,11 @@ sev_counts <- adae |>
 sev_totals <- dplyr::count(adae, ACTARM, name = "n_ae")
 
 # Tick labels: named vector (names are the arms in the data)
-arm_n <- adsl |>
-  dplyr::filter(SAFFL == "Y") |>
-  dplyr::count(ACTARM, name = "n_subj")
+arm_n <- dplyr::count(adsl, ACTARM, name = "n_subj")
 
 arm_labels <- stats::setNames(
   sprintf("%s\nN = %d", arm_n$ACTARM, arm_n$n_subj),
-  arm_n$ACTARM
+  as.character(arm_n$ACTARM)
 )
 
 # ---------------------------------------------------------------------------- #
@@ -62,11 +70,12 @@ arm_labels <- stats::setNames(
 # Bar totals match the original Plot 1
 expected_totals <- c(
   "Placebo" = 301L,
-  "Xanomeline High Dose" = 436L,
-  "Xanomeline Low Dose" = 454L
+  "Xanomeline Low Dose" = 454L,
+  "Xanomeline High Dose" = 436L
 )
 stopifnot(identical(
-  stats::setNames(sev_totals$n_ae, sev_totals$ACTARM), expected_totals
+  stats::setNames(sev_totals$n_ae, as.character(sev_totals$ACTARM)),
+  expected_totals
 ))
 
 # Percentages add up to 100% in each bar, and segments add up to the total
