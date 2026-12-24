@@ -1,8 +1,8 @@
 # Review against the pharmaverse reference datasets
 
-Note: the references to SDTMIG v3.4 and ADaMIG v1.3 in this document are being verified against the guides.
+Note: the references to SDTMIG v3.4, SDTMIG 3.1.2 and ADaMIG v1.3 in this document are being verified against the guides.
 
-This review compares the submitted version with the pharmaverse reference datasets. In every comparison, BASE is the reference and COMPARE is the submitted dataset or table. The submitted code and outputs are unchanged. Open points are listed in [open_questions.md](open_questions.md).
+This review compares the submitted version with the pharmaverse reference datasets. In every comparison, BASE is the reference and COMPARE is the submitted dataset or table. The submitted code and outputs are unchanged. The points raised in the review and their status are listed in [open_questions.md](open_questions.md).
 
 ## Summary
 
@@ -13,12 +13,12 @@ This review compares the submitted version with the pharmaverse reference datase
 | ADSL | [02_compare_adsl.R](02_compare_adsl.R) | [02_compare_adsl.txt](02_compare_adsl.txt) | All 306 subjects match; no values differ in the 31 shared variables; the last known alive date, named differently, differs for 115 subjects |
 | Adverse-event table | [03_compare_ae_table.R](03_compare_ae_table.R) | [03_compare_ae_table.txt](03_compare_ae_table.txt) | All 1016 counts match |
 
-Each difference is classified as a deliberate choice, expected because of different inputs or specifications, or uncertain. No difference was classified as a likely error. Four are uncertain: ADSL-1, ADSL-3, ADSL-4 and ADSL-8.
+Each difference is classified as a deliberate choice or as expected because of different inputs or specifications. No difference was classified as a likely error. Four differences that were uncertain at first (ADSL-1, ADSL-3, ADSL-4 and ADSL-8) are resolved against the specification.
 
 ### Scope
 
 - The adverse-event check uses the same source dataset as the table. It is a check of counting logic, filters and denominators, not of the content of ADAE.
-- The figures were not compared.
+- The figures were not compared with a reference, but the worst-severity plot reproduces the table's counts of patients with any treatment-emergent event (65 for Placebo, 84 for Xanomeline Low Dose and 68 for Xanomeline High Dose).
 - Variables without a counterpart in the reference were not checked against it.
 - Plots on this branch show the treatment arms in order of increasing dose (Placebo, Xanomeline Low Dose, Xanomeline High Dose), while the submitted outputs on main use alphabetical order.
 
@@ -54,16 +54,16 @@ Records are matched by USUBJID. Of the 31 shared variables, 27 are copied from D
 
 | No. | Difference | Classification |
 | --- | --- | --- |
-| ADSL-1 | The last known alive date is named LSTAVLDT; the reference uses LSTALVDT | Uncertain |
+| ADSL-1 | The last known alive date is named LSTAVLDT; the reference uses LSTALVDT | Expected because of different inputs or specifications |
 | ADSL-2 | The last known alive date differs for 115 subjects | Deliberate choice |
-| ADSL-3 | For 14 of these subjects, the later date is supported only by a disposition date | Uncertain |
-| ADSL-4 | Eight derived variables have no label | Uncertain |
+| ADSL-3 | For 14 of these subjects, the later date is supported only by a disposition date | Expected because of different inputs or specifications |
+| ADSL-4 | Eight derived variables have no label | Expected because of different inputs or specifications |
 | ADSL-5 | ITTFL is only in the submitted version and is "Y" for 52 screen failures | Deliberate choice |
 | ADSL-6 | DOMAIN is only in the submitted version | Deliberate choice |
 | ADSL-7 | AGEGR9 and AGEGR9N are only in the submitted version | Expected because of different inputs or specifications |
-| ADSL-8 | 25 further variables are only in the reference, including TRT01P, TRT01A and SAFFL | Uncertain |
+| ADSL-8 | 25 further variables are only in the reference, including TRT01P, TRT01A and SAFFL | Expected because of different inputs or specifications |
 
-**ADSL-1.** The names differ in the order of two letters, so a comparison by name does not pair them. They were compared separately. LSTALVDT is also the name in the admiral ADSL template. The required name is to be confirmed against the specification.
+**ADSL-1.** The names differ in the order of two letters, so a comparison by name does not pair them. They were compared separately. LSTALVDT is also the name in the admiral ADSL template. Resolved: the specification uses the name LSTAVLDT.
 
 **ADSL-2.** The dates differ because the two datasets use different sources:
 
@@ -80,17 +80,17 @@ Each rule was recalculated separately and reproduces its own dataset without a m
 
 No submitted date is after the date of death. The README describes the choice of sources.
 
-**ADSL-3.** The disposition records are withdrawal by subject (9), adverse event (4) and lost to follow-up (1). A date of loss to follow-up can be administrative rather than a record of contact. A possible refinement is to exclude disposition records that do not show contact with the subject.
+**ADSL-3.** The disposition records are withdrawal by subject (9), adverse event (4) and lost to follow-up (1). Resolved: the specification explicitly includes all disposition records as a source. For the loss to follow-up, the record may not show contact with the subject.
 
-**ADSL-4.** AGEGR9, AGEGR9N, TRTSDTM, TRTSTMF, TRTEDTM, TRTETMF, ITTFL and LSTAVLDT have no label, while the variables copied from DM keep theirs. ADaMIG v1.3 gives labels for its standard variables. Values are not affected. A possible refinement is to add labels when the dataset is saved.
+**ADSL-4.** AGEGR9, AGEGR9N, TRTSDTM, TRTSTMF, TRTEDTM, TRTETMF, ITTFL and LSTAVLDT have no label, while the variables copied from DM keep theirs. ADaMIG v1.3 gives labels for its standard variables. Values are not affected. Resolved: the specification does not require labels; adding them is a possible refinement for a full ADSL.
 
-**ADSL-5.** ITTFL is "Y" when ARM is not missing. The source DM has ARM = "Screen Failure" for 52 subjects who were not assigned to an arm, so they are included. The README describes this rule and gives 254 as the alternative count. In SDTMIG v3.4, ARM is null for such subjects and ARMNRS gives the reason; the same rule would then give 254. A possible refinement is to exclude these subjects explicitly.
+**ADSL-5.** ITTFL is "Y" when ARM is not missing. Under SDTMIG v3.4, a subject not assigned to an arm has an empty ARM, with the reason in ARMNRS. `pharmaversesdtm::dm` instead stores "Screen Failure" in ARM for 52 subjects, following the older convention of the pilot data (SDTMIG 3.1.2). ARMNRS is also present in this dataset: it is "SCREEN FAILURE" for the same 52 subjects and empty for the other 254, so the reason is recorded in both variables. Because ARM is never empty, the rule "Y if ARM is not missing" flags all 306 subjects; with an empty ARM for screen failures, the same rule would give 254. The README describes this rule and gives 254 as the alternative count. A possible refinement is to exclude these subjects explicitly.
 
 **ADSL-6.** DOMAIN is present because all DM variables are kept, as stated in the script. The reference does not keep it.
 
 **ADSL-7.** The reference uses a different age grouping, AGEGR1.
 
-**ADSL-8.** The variables differ because the submitted version contains the DM variables and a defined set of derived variables, while the reference has a wider scope. LSTALVDT is not counted here, as it is covered by ADSL-1. ADaMIG v1.3 lists TRT01P as a required ADSL variable. A possible refinement is to add TRT01P, TRT01A and SAFFL.
+**ADSL-8.** The variables differ because the submitted version contains the DM variables and a defined set of derived variables, while the reference has a wider scope. LSTALVDT is not counted here, as it is covered by ADSL-1. ADaMIG v1.3 lists TRT01P as a required ADSL variable. Resolved: the specification does not require TRT01P, TRT01A or SAFFL; adding them is a possible refinement for a full ADSL.
 
 ## Last known alive date
 
@@ -116,7 +116,7 @@ The plot shows the difference in days for each subject. Source colours are used 
 | Adverse event start | No records | - |
 | Laboratory tests (not a source of LSTAVLDT) | 2013-02-23 | 34 |
 
-The disposition date is 13 days after the latest date from the other LSTAVLDT sources. The subject visits dataset (SV) also has a Week 6 visit on 2013-03-29, but no vital signs, laboratory or ECG results are recorded on that date. All dates by source are in the results file. Whether such a date should count as evidence of contact is covered in [open question 3](open_questions.md#3-disposition-dates-as-a-source-for-the-last-known-alive-date).
+The disposition date is 13 days after the latest date from the other LSTAVLDT sources. The subject visits dataset (SV) also has a Week 6 visit on 2013-03-29, but no vital signs, laboratory or ECG results are recorded on that date. All dates by source are in the results file. The specification includes all disposition records as a source; see [point 3](open_questions.md#3-disposition-dates-as-a-source-for-the-last-known-alive-date).
 
 ## Adverse-event table
 
