@@ -11,6 +11,7 @@ This repository contains R programs that map raw disposition data to SDTM, deriv
 - [Question 2: ADaM ADSL](#question-2-adam-adsl)
 - [Question 3: Adverse event tables and figures](#question-3-adverse-event-tables-and-figures)
 - [Question 4: Python bonus](#question-4-python-bonus)
+- [Question 4: teal app](#question-4-teal-app)
 - [Setup](#setup)
 - [Use of AI tools](#use-of-ai-tools)
 
@@ -23,6 +24,7 @@ This repository contains R programs that map raw disposition data to SDTM, deriv
 | [3 · Safety table](question_3_tlg/01_create_ae_summary_table.R), separate scripts for the table and figures| Summarise treatment-emergent adverse events by actual treatment and overall with `gtsummary`. | `ae_summary_table.html` |
 | [3 · Safety figures](question_3_tlg/02_create_visualizations.R) | Plot severity by treatment and the ten most frequent adverse event terms with 95% confidence intervals using `ggplot2`. | `ae_severity_by_treatment.png`, `ae_top10_incidence.png` |
 | [4 · Python bonus, optional](question_4_python/clinical_trial_agent.py) | Turn a free-text question about adverse events into a pandas filter, currently with a mock LLM. | Number of matching patients and their IDs |
+| [4 · teal app, optional](question_4_teal/app.R) | Ask the Python agent questions in a small `teal` app. | Number of patients, the filter and the matching rows |
 
 The R questions are independent of each other. The review is described in [validation/notes.md](validation/notes.md).
 
@@ -188,6 +190,24 @@ write.csv(pharmaversesdtm::ae, "question_4_python/adae.csv", row.names = FALSE, 
 - Word combinations stay together. "Neck pain" is not in the data, so it is not shortened to `PAIN`; the agent asks for another word. If the first word is a body system, the agent uses that: "eye pain" finds all patients with `EYE DISORDERS`, not only those with pain. Only the word directly before the name is checked, so "pain in the neck" is still read as `PAIN`.
 - "Itching" finds only the term `PRURITUS`, not related terms such as `APPLICATION SITE PRURITUS`.
 - Negations, comparisons and "serious" events are not supported. The agent asks the user to reformulate.
+
+## Question 4: teal app
+
+A small `teal` app for the Python agent. You type a question and click "Ask". The app shows the number of different patients, the filter and the matching rows. If the question is not clear, it shows the message of the agent and no table.
+
+The app calls the Python agent with `reticulate`, so the logic exists only once. The `teal` filter panel is hidden, because a second filter would make the numbers confusing. One patient can have several events, so the table can have more rows than patients.
+
+### How to start it
+
+1. Install the R packages with `renv::restore()` (see [Setup](#setup)).
+2. Create the Python environment `question_4_python/.venv` (see [How to run it](#how-to-run-it)).
+3. Open R in the repository root and run:
+
+```r
+shiny::runApp("question_4_teal")
+```
+
+Run the tests from the repository root with `Rscript question_4_teal/test_app.R`.
 
 ## Setup
 
