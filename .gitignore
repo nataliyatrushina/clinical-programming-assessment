@@ -6,6 +6,7 @@
 !/question_*/
 !/question_*/*.R
 !/question_4_python/*.py
+!/question_4_python/requirements.txt
 !/validation/
 !/validation/*
 !/renv.lock
@@ -13,3 +14,9 @@
 !/renv/
 !/renv/activate.R
 !/renv/settings.json
+
+# Python: never publish environments, keys or caches.
+.venv/
+.env
+__pycache__/
+.pytest_cache/
