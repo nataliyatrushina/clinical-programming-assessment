@@ -1,12 +1,14 @@
 """Answer free-text questions about adverse events (AE).
 
-The flow has three steps: prompt -> parse -> execute.
-    1. Prompt:  put the column description and the question into one text.
+The flow has three steps: ask -> parse -> execute.
+    1. Ask:     give the question to the LLM (mock or Ollama). The real model
+                gets a fixed task text (system prompt) and the question.
     2. Parse:   the LLM answers with JSON (target_column, filter_value).
     3. Execute: pandas filters the data and returns the patients.
 """
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -31,34 +33,9 @@ SCHEMA = {
     ),
 }
 
-QUESTION_LABEL = "Question: "
-
-
 def load_data(path=DATA_FILE):
     """Read the AE data."""
     return pd.read_csv(path)
-
-
-# ---------------------------------------------------------------- 1. Prompt
-
-def build_prompt(question):
-    """Put the column description and the question into one prompt."""
-    columns = "\n".join(f"- {name}: {text}" for name, text in SCHEMA.items())
-    return (
-        "You translate a question about adverse events into a filter.\n"
-        f"Columns:\n{columns}\n\n"
-        "Answer only with JSON that has these keys:\n"
-        "- target_column: one of the columns above, or null\n"
-        "- filter_value: the value to search for, or null\n"
-        "- message: a short question to the user if the value is missing or "
-        "the question is not clear, otherwise null\n"
-        "The question can have one severity (AESEV) together with one side "
-        "effect (AETERM) or one body system (AESOC). Then return a list with "
-        "two of these JSON objects. Both must be true for the same event.\n"
-        "Other combinations, such as two side effects, are not allowed: "
-        "return one object with null values and a message. Do not guess.\n\n"
-        f"{QUESTION_LABEL}{question}"
-    )
 
 
 # ----------------------------------------------------------------- Mock LLM
@@ -145,8 +122,9 @@ class MockLLM:
     """A mock, not a real LLM: it only looks up words in a list.
 
     The word list is not the final solution. A real LLM understands the
-    question from the column description in the prompt. To replace the mock,
-    give the agent any function that takes the prompt and returns JSON text.
+    question from the task text (system prompt) and the column description.
+    To replace the mock, give the agent any function that takes the question
+    and returns JSON text.
     """
 
     def __init__(self, ae):
@@ -172,9 +150,9 @@ class MockLLM:
             target = self.words if column == "AESOC" else self.names
             target[word] = (column, value)
 
-    def __call__(self, prompt):
-        """Take the prompt and return JSON text, like a real LLM."""
-        question = clean(prompt.split(QUESTION_LABEL, 1)[1])
+    def __call__(self, question):
+        """Take the question and return JSON text, like a real LLM."""
+        question = clean(question)
 
         if UNSUPPORTED_WORDS & set(question.split()):
             return self.answer(message=REFORMULATE)
@@ -241,6 +219,150 @@ class MockLLM:
         })
 
 
+# --------------------------------------------------------------- Ollama LLM
+
+# Choose the LLM: "mock" (default, no setup) or "ollama" (local model).
+# You can also set the environment variable AGENT_MODE.
+AGENT_MODE = os.environ.get("AGENT_MODE", "mock")
+
+OLLAMA_MODEL = "phi4-mini"
+# The prompt has all possible values (about 1,800 tokens). The default context
+# of Ollama can be smaller, so we ask for a bigger one.
+OLLAMA_CONTEXT_SIZE = 8192
+
+OLLAMA_NOT_RUNNING = (
+    "Ollama is not running. Please start the Ollama app (or run 'ollama "
+    f"serve') and make sure the model is there: ollama pull {OLLAMA_MODEL}"
+)
+
+# Ollama fills fixed slots, so it must decide about every one of them: the
+# severity, the side effect and the body system (each a value or null). The
+# code adds the column names and makes the list of conditions that
+# parse_answer wants.
+SLOT_COLUMNS = {
+    "severity": "AESEV", "side_effect": "AETERM", "body_system": "AESOC",
+}
+OLLAMA_FORMAT = {
+    "type": "object",
+    "properties": {
+        **{slot: {"type": ["string", "null"]} for slot in SLOT_COLUMNS},
+        "message": {"type": ["string", "null"]},
+    },
+    "required": [*SLOT_COLUMNS, "message"],
+}
+
+
+def slots_to_conditions(text):
+    """Turn the slots of the model into the usual JSON text.
+
+    Text that is not in the slot form is returned as it is, so that
+    parse_answer reports the problem.
+    """
+    try:
+        answer = json.loads(text)
+    except json.JSONDecodeError:
+        return text
+    if not isinstance(answer, dict):
+        return text
+    conditions = [
+        MockLLM.answer(column, answer[slot])
+        for slot, column in SLOT_COLUMNS.items()
+        if answer.get(slot) is not None
+    ]
+    if not conditions:
+        return MockLLM.answer(message=answer.get("message"))
+    if answer.get("side_effect") is not None and answer.get("body_system") is not None:
+        return MockLLM.answer(message=ONE_CONDITION)  # one of them is enough
+    return conditions[0] if len(conditions) == 1 else f"[{', '.join(conditions)}]"
+
+
+class OllamaLLM:
+    """A real local LLM. It gets the question and returns JSON text.
+
+    The task text (system prompt) is written once, when the object is made. It
+    has the possible values of AESEV, AESOC and AETERM, so the model can use
+    the exact words of the data. No patient rows are sent. The model does not
+    remember anything, so the same task text goes with every question.
+    """
+
+    def __init__(self, ae, model=OLLAMA_MODEL, client=None):
+        self.model = model
+        self.client = client  # None: made when the first question comes
+        values = "\n".join(
+            f"Possible values of {column}: "
+            + "; ".join(sorted(ae[column].dropna().unique()))
+            for column in SCHEMA
+        )
+        columns = "\n".join(f"- {name}: {text}" for name, text in SCHEMA.items())
+        # Short rules, one step at a time, values from the data.
+        self.system_prompt = (
+            "You turn a question about adverse events into a filter.\n\n"
+            f"Columns:\n{columns}\n\n{values}\n\n"
+            "Step 1. Find the conditions in the question. A condition is a "
+            "severity (AESEV), a side effect (AETERM) or a body system "
+            "(AESOC). Check the question for a severity word first. Then "
+            "check it for a side effect or a body system. Every one that you "
+            "find is a condition. Never leave out a severity word.\n"
+            "Step 2. For each condition, choose the value from the lists above "
+            "that has the same meaning. Write it exactly as in the list.\n"
+            "Step 3. Fill the JSON object. Fill every field:\n"
+            "- severity: MILD, MODERATE or SEVERE, only if one of the words "
+            "mild, moderate or severe (or a word with the same meaning) is in "
+            "the question. If there is no such word, severity is null. Never "
+            "add a severity that the question does not have.\n"
+            "- side_effect: the value of AETERM from the list if the question "
+            "names a side effect, otherwise null.\n"
+            "- body_system: the value of AESOC from the list if the question "
+            "names a body system, otherwise null.\n"
+            "A question can have a severity together with a side effect or a "
+            "body system. Then fill both fields.\n"
+            "- message: null, unless no value in the lists has the meaning "
+            "of the question or the question is not about these columns. "
+            "Then write a short message and use null in the other fields. Do "
+            "not use a value that only looks similar.\n"
+            "Do not ask for a severity. The question does not need one."
+        )
+
+    def __call__(self, question):
+        try:
+            if self.client is None:
+                import ollama
+                self.client = ollama.Client()
+            response = self.client.chat(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": self.system_prompt},
+                    {"role": "user", "content": question},
+                ],
+                format=OLLAMA_FORMAT,
+                options={"temperature": 0, "num_ctx": OLLAMA_CONTEXT_SIZE},
+            )
+        except ImportError as error:
+            raise RuntimeError(
+                "The package 'ollama' is missing: pip install ollama"
+            ) from error
+        except ConnectionError as error:
+            raise RuntimeError(OLLAMA_NOT_RUNNING) from error
+        except Exception as error:  # e.g. model not found, server error
+            if error.__class__.__name__ in ("ResponseError", "RequestError"):
+                raise RuntimeError(
+                    f"Ollama error: {error}. Is the model there? "
+                    f"ollama pull {self.model}"
+                ) from error
+            raise
+        return slots_to_conditions(response["message"]["content"])
+
+
+def make_llm(ae, mode=None):
+    """Return the LLM function for the mode: "mock" or "ollama"."""
+    mode = (mode or AGENT_MODE).lower()
+    if mode == "mock":
+        return MockLLM(ae)
+    if mode == "ollama":
+        return OllamaLLM(ae)
+    raise ValueError(f'AGENT_MODE must be "mock" or "ollama", not "{mode}".')
+
+
 # ----------------------------------------------------------------- 2. Parse
 
 def parse_answer(text):
@@ -284,6 +406,19 @@ def matching_rows(ae, target_column, filter_value):
     return data == value  # the full value
 
 
+def value_in_data(ae, target_column, filter_value):
+    """Is the value in the data? Same rules as matching_rows.
+
+    AESEV and AETERM need a full value. For AESOC a part is enough. This
+    stops a made-up value from giving "0 patients" like a real result.
+    """
+    data = ae[target_column].dropna().str.lower()
+    value = filter_value.strip().lower()
+    if target_column == "AESOC":
+        return data.str.contains(value, regex=False).any()
+    return (data == value).any()
+
+
 def filter_subjects(ae, target_column, filter_value, severity=None):
     """Return the number of different patients and the list of their IDs.
 
@@ -302,12 +437,13 @@ def filter_subjects(ae, target_column, filter_value, severity=None):
 # -------------------------------------------------------------------- Agent
 
 class ClinicalTrialDataAgent:
-    """Connect the three steps: prompt, parse, execute."""
+    """Connect the three steps: ask, parse, execute."""
 
-    def __init__(self, ae, llm=None):
+    def __init__(self, ae, llm=None, mode=None):
         self.ae = ae
-        # llm is any function: prompt text in, JSON text out.
-        self.llm = llm or MockLLM(ae)
+        # llm is any function: question text in, JSON text out.
+        # Without llm, the mode decides: "mock" (default) or "ollama".
+        self.llm = llm or make_llm(ae, mode)
 
     def ask(self, question):
         """Answer one question.
@@ -316,8 +452,7 @@ class ClinicalTrialDataAgent:
         message says what is missing. This is different from 0 patients.
         With two conditions, severity holds the extra AESEV value.
         """
-        prompt = build_prompt(question)
-        conditions = parse_answer(self.llm(prompt))
+        conditions = parse_answer(self.llm(question))
         # Put the severity last, so the main condition is always the first.
         conditions.sort(key=lambda c: c["target_column"] == "AESEV")
         answer = conditions[0]
@@ -334,6 +469,15 @@ class ClinicalTrialDataAgent:
         for condition in conditions:
             if None in (condition["target_column"], condition["filter_value"]):
                 result["message"] = condition.get("message") or REFORMULATE
+                return result
+
+        # Every value must exist in the data. A wrong column or a value that
+        # is not a text is an error, and matching_rows reports it below.
+        for condition in conditions:
+            column, value = condition["target_column"], condition["filter_value"]
+            if (column in SCHEMA and isinstance(value, str) and value.strip()
+                    and not value_in_data(self.ae, column, value)):
+                result["message"] = UNKNOWN_WORD
                 return result
 
         result.update(filter_subjects(

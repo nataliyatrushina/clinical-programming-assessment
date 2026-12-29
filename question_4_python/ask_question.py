@@ -33,7 +33,12 @@ def main():
         if not question:
             break
 
-        result = agent.ask(question)
+        try:
+            result = agent.ask(question)
+        except RuntimeError as error:  # for example: Ollama is not running
+            print(error)
+            print()
+            continue
         if result["message"]:
             print(result["message"])
         else:

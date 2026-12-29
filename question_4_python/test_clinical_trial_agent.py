@@ -8,14 +8,16 @@ import pytest
 from ask_question import EXAMPLES
 from clinical_trial_agent import (
     EVERYDAY_WORDS,
+    OLLAMA_FORMAT,
     SCHEMA,
     UNKNOWN_WORD,
     ClinicalTrialDataAgent,
     MockLLM,
-    build_prompt,
+    OllamaLLM,
     filter_subjects,
     load_data,
     parse_answer,
+    slots_to_conditions,
 )
 
 
@@ -46,10 +48,10 @@ def test_everyday_words_point_to_real_values(ae):
 
 # Prompt
 
-def test_prompt_has_columns_and_question():
-    prompt = build_prompt("Who had a headache?")
-    assert all(column in prompt for column in SCHEMA)
-    assert "Who had a headache?" in prompt
+def test_task_text_has_columns_and_values(ae):
+    system = OllamaLLM(ae).system_prompt
+    assert all(column in system for column in SCHEMA)
+    assert "HEADACHE" in system and "CARDIAC DISORDERS" in system
 
 
 # Filter
@@ -120,7 +122,7 @@ def test_bad_value_is_an_error(ae, value):
     ("Who had cardiac disorders?", "AESOC", "CARDIAC DISORDERS"),
 ])
 def test_mock_finds_column_and_value(ae, question, column, value):
-    answer = json.loads(MockLLM(ae)(build_prompt(question)))
+    answer = json.loads(MockLLM(ae)(question))
     assert (answer["target_column"], answer["filter_value"]) == (column, value)
 
 
@@ -187,7 +189,7 @@ def test_example_questions_work(agent, question):
 ])
 def test_two_conditions(ae, agent, question, severity, column, value):
     # The LLM returns a list with two objects.
-    answer = json.loads(agent.llm(build_prompt(question)))
+    answer = json.loads(agent.llm(question))
     assert [(a["target_column"], a["filter_value"]) for a in answer] == [
         ("AESEV", severity), (column, value)
     ]
@@ -234,7 +236,7 @@ def test_two_side_effects_from_llm_are_an_error():
 # Agent with another LLM
 
 def test_llm_can_be_replaced(ae):
-    def other_llm(prompt):
+    def other_llm(question):
         return '{"target_column": "AESEV", "filter_value": "severe"}'
 
     result = ClinicalTrialDataAgent(ae, llm=other_llm).ask("Any question")
@@ -242,7 +244,7 @@ def test_llm_can_be_replaced(ae):
 
 
 def test_wrong_column_from_llm_is_an_error(ae):
-    def bad_llm(prompt):
+    def bad_llm(question):
         return '{"target_column": "AGE", "filter_value": "50"}'
 
     with pytest.raises(ValueError, match="Column not allowed"):
@@ -253,3 +255,122 @@ def test_wrong_column_from_llm_is_an_error(ae):
 def test_bad_llm_answer_is_an_error(text):
     with pytest.raises(ValueError):
         parse_answer(text)
+
+
+# Ollama LLM (a fake client is used, so Ollama does not need to run)
+
+class FakeClient:
+    """Stands in for the Ollama client and keeps what it was asked."""
+
+    def __init__(self, content='{"severity": "MILD", "side_effect": null, '
+                 '"body_system": null, "message": null}', error=None):
+        self.content, self.error, self.calls = content, error, []
+
+    def chat(self, **kwargs):
+        if self.error:
+            raise self.error
+        self.calls.append(kwargs)
+        return {"message": {"content": self.content}}
+
+
+def test_default_mode_is_mock(ae):
+    assert isinstance(ClinicalTrialDataAgent(ae).llm, MockLLM)
+
+
+def test_wrong_mode_is_an_error(ae):
+    with pytest.raises(ValueError, match="AGENT_MODE"):
+        ClinicalTrialDataAgent(ae, mode="gpt")
+
+
+def test_ollama_request_has_values_and_settings(ae):
+    client = FakeClient()
+    agent = ClinicalTrialDataAgent(ae, llm=OllamaLLM(ae, client=client))
+    result = agent.ask("Who had mild events?")
+    assert result["count"] == filter_subjects(ae, "AESEV", "MILD")["count"]
+
+    call = client.calls[0]
+    assert call["model"] == "phi4-mini"
+    assert call["options"]["temperature"] == 0
+    assert call["options"]["num_ctx"] >= 8192
+    assert call["format"] == OLLAMA_FORMAT
+    system, user = call["messages"]
+    assert system["role"] == "system" and user["role"] == "user"
+    assert user["content"] == "Who had mild events?"  # only the question
+    assert "HEADACHE" in system["content"]
+    assert "CARDIAC DISORDERS" in system["content"]
+    assert "MODERATE" in system["content"]
+    assert ae["USUBJID"].iloc[0] not in system["content"]  # no patient rows
+
+
+def test_ollama_answer_is_checked(ae):
+    client = FakeClient("this is not JSON")
+    with pytest.raises(ValueError, match="valid JSON"):
+        ClinicalTrialDataAgent(ae, llm=OllamaLLM(ae, client=client)).ask("x")
+
+
+def slots(severity=None, side_effect=None, body_system=None, message=None):
+    return json.dumps({"severity": severity, "side_effect": side_effect,
+                       "body_system": body_system, "message": message})
+
+
+@pytest.mark.parametrize("answer, expected", [
+    (slots(side_effect="HEADACHE"), [("AETERM", "HEADACHE")]),
+    (slots(body_system="CARDIAC DISORDERS"), [("AESOC", "CARDIAC DISORDERS")]),
+    (slots("MILD"), [("AESEV", "MILD")]),
+    (slots("MILD", side_effect="HEADACHE"),
+     [("AESEV", "MILD"), ("AETERM", "HEADACHE")]),
+    (slots("SEVERE", body_system="CARDIAC DISORDERS"),
+     [("AESEV", "SEVERE"), ("AESOC", "CARDIAC DISORDERS")]),
+])
+def test_slots_become_conditions(answer, expected):
+    conditions = json.loads(slots_to_conditions(answer))
+    conditions = conditions if isinstance(conditions, list) else [conditions]
+    assert [(c["target_column"], c["filter_value"]) for c in conditions] == expected
+
+
+def test_slots_with_a_message_give_no_condition():
+    answer = json.loads(slots_to_conditions(slots(message="Not in the data")))
+    assert answer["target_column"] is None and answer["message"] == "Not in the data"
+
+
+def test_side_effect_and_body_system_together_give_a_message(ae):
+    both = slots(side_effect="HEADACHE", body_system="CARDIAC DISORDERS")
+    client = FakeClient(both)
+    result = ClinicalTrialDataAgent(ae, llm=OllamaLLM(ae, client=client)).ask("x")
+    assert result["message"] and result["count"] is None
+
+
+def test_ollama_value_not_in_data_gives_a_message(ae):
+    client = FakeClient(slots(side_effect="NECK PAIN"))
+    result = ClinicalTrialDataAgent(ae, llm=OllamaLLM(ae, client=client)).ask("x")
+    assert result["message"] == UNKNOWN_WORD
+
+
+def test_ollama_not_running_gives_a_clear_message(ae):
+    client = FakeClient(error=ConnectionError("refused"))
+    with pytest.raises(RuntimeError, match="Ollama is not running"):
+        ClinicalTrialDataAgent(ae, llm=OllamaLLM(ae, client=client)).ask("x")
+
+
+# Values that are not in the data
+
+@pytest.mark.parametrize("answer", [
+    '{"target_column": "AETERM", "filter_value": "NECK PAIN"}',
+    '{"target_column": "AESEV", "filter_value": "TERRIBLE"}',
+    '{"target_column": "AESOC", "filter_value": "BONES"}',
+    '[{"target_column": "AESEV", "filter_value": "MILD"},'
+    ' {"target_column": "AETERM", "filter_value": "NECK PAIN"}]',
+])
+def test_value_not_in_data_gives_a_message_not_zero(ae, answer):
+    result = ClinicalTrialDataAgent(ae, llm=lambda question: answer).ask("x")
+    assert result["message"] == UNKNOWN_WORD
+    assert result["count"] is None and result["subjects"] is None
+
+
+def test_two_real_values_are_counted_not_rejected(ae):
+    # Both values exist in the data, so the check lets them through.
+    answer = ('[{"target_column": "AESEV", "filter_value": "SEVERE"},'
+              ' {"target_column": "AETERM", "filter_value": "NAUSEA"}]')
+    result = ClinicalTrialDataAgent(ae, llm=lambda question: answer).ask("x")
+    assert result["message"] is None
+    assert result["count"] == filter_subjects(ae, "AETERM", "NAUSEA", "SEVERE")["count"]

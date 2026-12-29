@@ -15,8 +15,13 @@ if __name__ == "__main__":
     agent = ClinicalTrialDataAgent(load_data())
 
     for question in QUESTIONS:
-        result = agent.ask(question)
         print("Question:", question)
+        try:
+            result = agent.ask(question)
+        except RuntimeError as error:  # for example: Ollama is not running
+            print("Error:   ", error)
+            print()
+            break
         if result["message"]:
             print("Message: ", result["message"])
         else:
