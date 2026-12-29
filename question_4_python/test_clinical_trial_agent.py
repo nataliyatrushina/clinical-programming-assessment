@@ -293,6 +293,7 @@ def test_ollama_request_has_values_and_settings(ae):
     assert call["options"]["temperature"] == 0
     assert call["options"]["num_ctx"] >= 8192
     assert call["format"] == OLLAMA_FORMAT
+    assert call["think"] is False
     system, user = call["messages"]
     assert system["role"] == "system" and user["role"] == "user"
     assert user["content"] == "Who had mild events?"  # only the question

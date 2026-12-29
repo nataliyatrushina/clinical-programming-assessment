@@ -225,7 +225,9 @@ class MockLLM:
 # You can also set the environment variable AGENT_MODE.
 AGENT_MODE = os.environ.get("AGENT_MODE", "mock")
 
-OLLAMA_MODEL = "phi4-mini"
+# The Ollama model can be changed with the environment variable OLLAMA_MODEL,
+# for example qwen3:8b (run first: ollama pull qwen3:8b).
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "phi4-mini")
 # The prompt has all possible values (about 1,800 tokens). The default context
 # of Ollama can be smaller, so we ask for a bigger one.
 OLLAMA_CONTEXT_SIZE = 8192
@@ -316,6 +318,8 @@ class OllamaLLM:
             "names a body system, otherwise null.\n"
             "A question can have a severity together with a side effect or a "
             "body system. Then fill both fields.\n"
+            "Fill only one of side_effect and body_system. The other one "
+            "must be null.\n"
             "- message: null, unless no value in the lists has the meaning "
             "of the question or the question is not about these columns. "
             "Then write a short message and use null in the other fields. Do "
@@ -336,6 +340,7 @@ class OllamaLLM:
                 ],
                 format=OLLAMA_FORMAT,
                 options={"temperature": 0, "num_ctx": OLLAMA_CONTEXT_SIZE},
+                think=False,  # no thinking text (for models like Qwen 3)
             )
         except ImportError as error:
             raise RuntimeError(
