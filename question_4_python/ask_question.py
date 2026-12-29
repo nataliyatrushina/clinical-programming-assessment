@@ -5,26 +5,24 @@ import random
 from clinical_trial_agent import ClinicalTrialDataAgent, load_data
 
 EXAMPLES = [
-    # Severity
+    # The kinds are mixed on purpose, so "Next example" shows variety:
+    # severity, side effect, body system, severity + side effect,
+    # severity + body system
     "Which patients had severe adverse events?",
-    "Who had events of mild intensity?",
-    # Side effects
     "Which patients had nausea?",
-    "Who had a skin rash?",
-    "How many patients had itching?",
-    # Body systems
     "Who had cardiac events?",
-    "Which patients had kidney problems?",
-    "How many patients had psychiatric disorders?",
-    # Severity and side effect
     "Who had a mild headache?",
-    "Who had moderate nausea?",
-    "Which patients had mild fatigue?",
-    "List patients with moderate dizziness",
-    # Severity and body system
     "Who had severe nervous system disorders?",
+    "Who had events of mild intensity?",
+    "Who had a skin rash?",
+    "Which patients had kidney problems?",
+    "Who had moderate nausea?",
     "How many patients had moderate cardiac problems?",
+    "How many patients had itching?",
+    "How many patients had psychiatric disorders?",
+    "Which patients had mild fatigue?",
     "Which patients had mild psychiatric events?",
+    "List patients with moderate dizziness",
 ]
 
 
