@@ -1,6 +1,6 @@
 > **Note (added after submission):** This branch shows the work that I submitted. Only this note is new. The submitted version is also saved under the tag [`submission-2026-12-14`](https://github.com/nataliyatrushina/clinical-programming-assessment/tree/submission-2026-12-14).
 >
-> I continued to work on the project after the submission. The branch [`question-4-python`](https://github.com/nataliyatrushina/clinical-programming-assessment/tree/question-4-python) contains extra validation, more results, Question 4 (Python) and a small teal app for it.
+> I continued to work on the project after the submission. The branch [`question-4-python`](https://github.com/nataliyatrushina/clinical-programming-assessment/tree/question-4-ollama) contains extra validation, more results, Question 4 (Python) and a small teal app for it.
 
 # Clinical programming assessment
 
