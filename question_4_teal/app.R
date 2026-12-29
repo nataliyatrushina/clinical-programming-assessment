@@ -43,9 +43,13 @@ question_ui <- function(id) {
   shiny::tagList(
     shiny::h2("Ask a question about adverse events"),
     shiny::uiOutput(ns("llm_ui")),
-    shiny::actionButton(ns("check_ollama"), "Check Ollama again"),
-    shiny::br(),
-    shiny::br(),
+    # The button is only there when Ollama is not found
+    shiny::conditionalPanel(
+      "output.ollama_missing", ns = ns,
+      shiny::actionButton(ns("check_ollama"), "Check Ollama again"),
+      shiny::br(),
+      shiny::br()
+    ),
     shiny::p(shiny::strong("Example: "), shiny::textOutput(ns("example"), inline = TRUE)),
     shiny::actionButton(ns("next_example"), "Next example"),
     shiny::actionButton(ns("ask_example"), "Ask this example"),
@@ -83,16 +87,29 @@ question_server <- function(id) {
     shiny::observeEvent(input$ask, ask(input$question))
     shiny::observeEvent(input$ask_example, ask(examples[example_number()]))
 
-    # The model: the mock is always there. Ollama models are offered only if
-    # Ollama is running. "Check Ollama again" looks again.
-    output$llm_ui <- shiny::renderUI({
+    # Which Ollama models can be used. This is checked when the page opens and
+    # again when "Check Ollama again" is clicked. If the check itself fails,
+    # the app still works with the mock.
+    ollama_status <- shiny::reactive({
       input$check_ollama
-      # If the check itself fails, the app still works with the mock
       problem <- NULL
       models <- tryCatch(ollama_models(), error = function(e) {
         problem <<- first_error_line(e)
         character(0)
       })
+      list(models = models, problem = problem)
+    })
+    # The button for another check is shown only when Ollama is not found
+    output$ollama_missing <- shiny::renderText(
+      if (length(ollama_status()$models) == 0) "yes" else ""
+    )
+    shiny::outputOptions(output, "ollama_missing", suspendWhenHidden = FALSE)
+
+    # The model: the mock is always there. Ollama models are offered only if
+    # Ollama is running.
+    output$llm_ui <- shiny::renderUI({
+      models <- ollama_status()$models
+      problem <- ollama_status()$problem
       choices <- c("Mock (word list, always available)" = "mock")
       if (length(models) > 0) { # paste0() with no models would add "ollama:"
         choices <- c(choices, stats::setNames(

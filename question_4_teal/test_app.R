@@ -102,7 +102,8 @@ shiny::testServer(question_server, {
     grepl("Mock", html),
     grepl("ollama:alpha:1", html),
     grepl("ollama:beta:2", html),
-    grepl("Ollama was found", html)
+    grepl("Ollama was found", html),
+    !identical(output$ollama_missing, "yes")  # no button when Ollama is found
   )
   assign("ollama_models", function() character(0), envir = globalenv())
   session$setInputs(check_ollama = 2)
@@ -110,7 +111,8 @@ shiny::testServer(question_server, {
   stopifnot(
     grepl("Mock", html),
     !grepl("ollama:", html),
-    grepl("only the mock is possible", html)
+    grepl("only the mock is possible", html),
+    identical(output$ollama_missing, "yes")  # the button is shown
   )
   # A check that fails (for example an old Python module in the R session)
   # does not break the app: only the mock is offered and the problem is shown
@@ -125,7 +127,8 @@ shiny::testServer(question_server, {
     grepl("Could not check Ollama", html),
     grepl("Only the mock is possible", html),
     !grepl("ollama:", html),
-    !grepl("\033", html, fixed = TRUE)
+    !grepl("\033", html, fixed = TRUE),
+    identical(output$ollama_missing, "yes")
   )
   assign("ollama_models", real_ollama_models, envir = globalenv())
 
