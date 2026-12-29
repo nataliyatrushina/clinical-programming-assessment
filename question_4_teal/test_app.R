@@ -91,6 +91,56 @@ shiny::testServer(question_server, {
   }
   agent$llm <- original_llm
   stopifnot(clicks == 268)
+
+  # The model list: the mock is always there. Ollama models are offered only
+  # when Ollama is found. A fake list is used, so the test does not need Ollama.
+  real_ollama_models <- ollama_models
+  assign("ollama_models", function() c("alpha:1", "beta:2"), envir = globalenv())
+  session$setInputs(check_ollama = 1)
+  html <- output$llm_ui$html
+  stopifnot(
+    grepl("Mock", html),
+    grepl("ollama:alpha:1", html),
+    grepl("ollama:beta:2", html),
+    grepl("Ollama was found", html)
+  )
+  assign("ollama_models", function() character(0), envir = globalenv())
+  session$setInputs(check_ollama = 2)
+  html <- output$llm_ui$html
+  stopifnot(
+    grepl("Mock", html),
+    !grepl("ollama:", html),
+    grepl("only the mock is possible", html)
+  )
+  # A check that fails (for example an old Python module in the R session)
+  # does not break the app: only the mock is offered and the problem is shown
+  assign(
+    "ollama_models",
+    function() reticulate::py_eval("clinical_trial_agent_missing_name"),
+    envir = globalenv()
+  )
+  session$setInputs(check_ollama = 3)
+  html <- output$llm_ui$html
+  stopifnot(
+    grepl("Could not check Ollama", html),
+    grepl("Only the mock is possible", html),
+    !grepl("ollama:", html),
+    !grepl("\033", html, fixed = TRUE)
+  )
+  assign("ollama_models", real_ollama_models, envir = globalenv())
+
+  # A chosen Ollama model that cannot be reached gives a clear message. Then
+  # the mock answers the same question again.
+  reticulate::py_run_string(
+    "import os; os.environ['OLLAMA_HOST'] = 'http://localhost:59999'"
+  )
+  session$setInputs(
+    llm = "ollama:phi4-mini", question = "Who had a headache?", ask = 100
+  )
+  stopifnot(grepl("Ollama is not running", result()$message))
+  reticulate::py_run_string("import os; del os.environ['OLLAMA_HOST']")
+  session$setInputs(llm = "mock")
+  stopifnot(result()$count == 16, is.null(result()$message))
 })
 
 cat("All app tests passed.\n")

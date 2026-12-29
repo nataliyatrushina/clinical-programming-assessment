@@ -358,14 +358,33 @@ class OllamaLLM:
         return slots_to_conditions(response["message"]["content"])
 
 
-def make_llm(ae, mode=None):
-    """Return the LLM function for the mode: "mock" or "ollama"."""
+def make_llm(ae, mode=None, model=None):
+    """Return the LLM function for the mode: "mock" or "ollama".
+
+    For "ollama", model is the name of the Ollama model (default OLLAMA_MODEL).
+    """
     mode = (mode or AGENT_MODE).lower()
     if mode == "mock":
         return MockLLM(ae)
     if mode == "ollama":
-        return OllamaLLM(ae)
+        return OllamaLLM(ae, model=model or OLLAMA_MODEL)
     raise ValueError(f'AGENT_MODE must be "mock" or "ollama", not "{mode}".')
+
+
+def available_ollama_models(client=None):
+    """Return the names of the models that Ollama has, or [] if there is no Ollama.
+
+    The teal app uses it to offer only what works. An empty list means that
+    Ollama is not installed, not running or has no model, so only the mock can
+    be used. This function never raises an error.
+    """
+    try:
+        if client is None:
+            import ollama
+            client = ollama.Client(timeout=3)
+        return sorted(model["model"] for model in client.list()["models"])
+    except Exception:  # not installed, not running, wrong answer: no Ollama
+        return []
 
 
 # ----------------------------------------------------------------- 2. Parse
@@ -444,11 +463,12 @@ def filter_subjects(ae, target_column, filter_value, severity=None):
 class ClinicalTrialDataAgent:
     """Connect the three steps: ask, parse, execute."""
 
-    def __init__(self, ae, llm=None, mode=None):
+    def __init__(self, ae, llm=None, mode=None, model=None):
         self.ae = ae
         # llm is any function: question text in, JSON text out.
         # Without llm, the mode decides: "mock" (default) or "ollama".
-        self.llm = llm or make_llm(ae, mode)
+        # With "ollama", model is the Ollama model (default OLLAMA_MODEL).
+        self.llm = llm or make_llm(ae, mode, model)
 
     def ask(self, question):
         """Answer one question.

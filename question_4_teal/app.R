@@ -9,7 +9,22 @@ reticulate::use_virtualenv(file.path(python_folder, ".venv"), required = TRUE)
 python_agent <- reticulate::import_from_path("clinical_trial_agent", python_folder)
 python_examples <- reticulate::import_from_path("ask_question", python_folder)
 
-agent <- python_agent$ClinicalTrialDataAgent(python_agent$load_data())
+# This agent has the data and the mock. It answers clicks (no LLM needed).
+# The app does not use AGENT_MODE: the user chooses the model in the app.
+agent <- python_agent$ClinicalTrialDataAgent(
+  python_agent$load_data(), mode = "mock"
+)
+
+# The first line of a Python error, without colours and without the error type
+first_error_line <- function(e) {
+  text <- gsub("\033\\[[0-9;]*m", "", conditionMessage(e))
+  sub("^[A-Za-z]*Error: ", "", strsplit(text, "\n")[[1]][1])
+}
+
+# The models that Ollama has. An empty vector means: no Ollama, only the mock.
+ollama_models <- function() {
+  as.character(unlist(python_agent$available_ollama_models()))
+}
 
 # Return the AE rows that match the answer. The filter itself runs in Python.
 get_rows <- function(result) {
@@ -27,6 +42,10 @@ question_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(
     shiny::h2("Ask a question about adverse events"),
+    shiny::uiOutput(ns("llm_ui")),
+    shiny::actionButton(ns("check_ollama"), "Check Ollama again"),
+    shiny::br(),
+    shiny::br(),
     shiny::p(shiny::strong("Example: "), shiny::textOutput(ns("example"), inline = TRUE)),
     shiny::actionButton(ns("next_example"), "Next example"),
     shiny::actionButton(ns("ask_example"), "Ask this example"),
@@ -64,13 +83,74 @@ question_server <- function(id) {
     shiny::observeEvent(input$ask, ask(input$question))
     shiny::observeEvent(input$ask_example, ask(examples[example_number()]))
 
+    # The model: the mock is always there. Ollama models are offered only if
+    # Ollama is running. "Check Ollama again" looks again.
+    output$llm_ui <- shiny::renderUI({
+      input$check_ollama
+      # If the check itself fails, the app still works with the mock
+      problem <- NULL
+      models <- tryCatch(ollama_models(), error = function(e) {
+        problem <<- first_error_line(e)
+        character(0)
+      })
+      choices <- c("Mock (word list, always available)" = "mock")
+      if (length(models) > 0) { # paste0() with no models would add "ollama:"
+        choices <- c(choices, stats::setNames(
+          paste0("ollama:", models), paste("Ollama:", models)
+        ))
+      }
+      kept <- shiny::isolate(input$llm)
+      shiny::tagList(
+        shiny::selectInput(
+          session$ns("llm"), "Model for typed questions", choices,
+          selected = if (!is.null(kept) && kept %in% choices) kept else "mock"
+        ),
+        shiny::p(shiny::em(
+          if (!is.null(problem)) {
+            paste0(
+              "Could not check Ollama (", problem, "). Only the mock is ",
+              "possible. If you changed the Python code, restart R (Session > ",
+              "Restart R) and start the app again."
+            )
+          } else if (length(models) == 0) {
+            paste(
+              "Ollama was not found, so only the mock is possible. Start",
+              "Ollama and pull a model (for example: ollama pull phi4-mini),",
+              "then click \"Check Ollama again\"."
+            )
+          } else {
+            "Ollama was found. A click in the table never uses a model."
+          }
+        ))
+      )
+    })
+
+    # One agent for each Ollama model, made when it is first used
+    ollama_agents <- new.env()
+    current_agent <- shiny::reactive({
+      choice <- input$llm
+      if (is.null(choice) || choice == "mock") {
+        return(agent)
+      }
+      model <- sub("^ollama:", "", choice)
+      if (is.null(ollama_agents[[model]])) {
+        ollama_agents[[model]] <- python_agent$ClinicalTrialDataAgent(
+          agent$ae, mode = "ollama", model = model
+        )
+      }
+      ollama_agents[[model]]
+    })
+
     result <- shiny::reactive({
       shiny::req(!is.null(asked()))
-      if (is.null(asked()$column)) {
-        agent$ask(asked()$question)
-      } else {
-        agent$ask_value(asked()$column, asked()$value)
+      if (!is.null(asked()$column)) {
+        return(agent$ask_value(asked()$column, asked()$value))
       }
+      # A problem (for example Ollama stopped) is shown as a message
+      tryCatch(
+        current_agent()$ask(asked()$question),
+        error = function(e) list(message = first_error_line(e))
+      )
     })
 
     output$answer <- shiny::renderUI({
@@ -82,7 +162,8 @@ question_server <- function(id) {
           shiny::p(shiny::strong("Filter: "), result()$filter),
           shiny::p(
             shiny::em("Click a severity, side effect or body system in the",
-                      "table to ask about it.")
+                      "table to filter by that value. This happens",
+                      "automatically and no model is used.")
           )
         )
       }

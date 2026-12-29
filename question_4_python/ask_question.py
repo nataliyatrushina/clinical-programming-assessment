@@ -18,6 +18,13 @@ EXAMPLES = [
     "How many patients had psychiatric disorders?",
     # Severity and side effect
     "Who had a mild headache?",
+    "Who had moderate nausea?",
+    "Which patients had mild fatigue?",
+    "List patients with moderate dizziness",
+    # Severity and body system
+    "Who had severe nervous system disorders?",
+    "How many patients had moderate cardiac problems?",
+    "Which patients had mild psychiatric events?",
 ]
 
 

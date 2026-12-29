@@ -8,10 +8,12 @@ import pytest
 from ask_question import EXAMPLES, find_column, follow_up_question
 from clinical_trial_agent import (
     EVERYDAY_WORDS,
+    OLLAMA_MODEL,
     OLLAMA_FORMAT,
     SCHEMA,
     UNKNOWN_WORD,
     ClinicalTrialDataAgent,
+    available_ollama_models,
     MockLLM,
     OllamaLLM,
     filter_subjects,
@@ -426,3 +428,41 @@ def test_find_column(ae):
     assert find_column(ae, "HEADACHE") == "AETERM"
     assert find_column(ae, "CARDIAC DISORDERS") == "AESOC"
     assert find_column(ae, ae["USUBJID"].iloc[0]) is None
+
+
+# Which Ollama models can be used (the teal app offers only these)
+
+class ListClient:
+    def __init__(self, names=None, error=None):
+        self.names, self.error = names or [], error
+
+    def list(self):
+        if self.error:
+            raise self.error
+        return {"models": [{"model": name} for name in self.names]}
+
+
+def test_available_models_are_listed_by_name():
+    client = ListClient(["qwen3:8b", "phi4-mini:latest"])
+    assert available_ollama_models(client) == ["phi4-mini:latest", "qwen3:8b"]
+
+
+@pytest.mark.parametrize("error", [
+    ConnectionError("refused"), TimeoutError("slow"), ValueError("odd answer"),
+])
+def test_no_ollama_gives_an_empty_list_not_an_error(error):
+    assert available_ollama_models(ListClient(error=error)) == []
+
+
+def test_agent_uses_the_chosen_ollama_model(ae):
+    agent = ClinicalTrialDataAgent(ae, mode="ollama", model="qwen3:8b")
+    assert agent.llm.model == "qwen3:8b"
+    assert ClinicalTrialDataAgent(ae, mode="ollama").llm.model == OLLAMA_MODEL
+
+
+def test_examples_have_severity_combinations_with_both_kinds(agent):
+    combined = [agent.ask(question) for question in EXAMPLES]
+    combined = [result for result in combined if result["severity"]]
+    columns = {result["target_column"] for result in combined}
+    assert len(combined) >= 6
+    assert columns == {"AETERM", "AESOC"}
