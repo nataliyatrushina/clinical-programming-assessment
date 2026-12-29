@@ -21,19 +21,31 @@ EXAMPLES = [
 ]
 
 
-def follow_up_question(ae, value):
-    """Make a question from one value of the data, for example HEADACHE.
+def find_column(ae, value):
+    """Return the column (AESEV, AETERM or AESOC) that has this value, or None.
 
-    The app uses it when someone clicks a value in the table. A value that
-    is not a severity, a side effect or a body system (for example a patient
-    ID) gives None.
+    A patient ID, or any other value, gives None.
     """
     for column in ("AESEV", "AETERM", "AESOC"):
         if value in set(ae[column].dropna()):
-            if column == "AESEV":
-                return f"Who had {value.lower()} adverse events?"
-            return f"Who had {value.lower()}?"
+            return column
     return None
+
+
+def follow_up_question(ae, value):
+    """Make a question from one value of the data, for example HEADACHE.
+
+    The teal app shows it in the question box when someone clicks a value in
+    the table. The click itself does not use an LLM: the app filters with
+    agent.ask_value. A value that is not a severity, a side effect or a body
+    system gives None.
+    """
+    column = find_column(ae, value)
+    if column is None:
+        return None
+    if column == "AESEV":
+        return f"Who had {value.lower()} adverse events?"
+    return f"Who had {value.lower()}?"
 
 
 def main():

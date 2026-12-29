@@ -69,6 +69,28 @@ shiny::testServer(question_server, {
     table_cell_clicked = list(row = 1, col = 0, value = rows()$USUBJID[1])
   )
   stopifnot(result()$filter == "AESOC = CARDIAC DISORDERS")
+
+  # A click never uses the LLM: with an LLM that always fails, every value
+  # still gives exactly the clicked value and the right patients.
+  original_llm <- agent$llm
+  agent$llm <- function(question) stop("a click must not use the LLM")
+  clicks <- 0
+  for (column in c("AESEV", "AETERM", "AESOC")) {
+    for (value in unique(agent$ae[[column]])) {
+      clicks <- clicks + 1
+      session$setInputs(
+        table_cell_clicked = list(row = 1, col = 1, value = value)
+      )
+      expected <- unique(agent$ae$USUBJID[agent$ae[[column]] == value])
+      stopifnot(
+        result()$filter == paste(column, "=", value),
+        is.null(result()$severity),
+        setequal(result()$subjects, expected)
+      )
+    }
+  }
+  agent$llm <- original_llm
+  stopifnot(clicks == 268)
 })
 
 cat("All app tests passed.\n")

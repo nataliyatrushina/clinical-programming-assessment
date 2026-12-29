@@ -193,7 +193,7 @@ The mock was written while looking at these questions, so its score is not a fai
 
 ### Question 4: teal app
 
-The app shows the answer and the matching rows. "Next example" goes through the example questions one by one, and "Ask this example" asks the one that is shown. A click on a severity, side effect or body system in the table asks a new question about that value. It needs the Python setup above and the R packages (see [Setup](#setup)). Run this in R from the repository root:
+The app shows the answer and the matching rows. "Next example" goes through the example questions one by one, and "Ask this example" asks the one that is shown. A click on a severity, side effect or body system in the table shows a question about that value and filters by it directly. A click never uses the language model, so it gives the same result in every mode. It needs the Python setup above and the R packages (see [Setup](#setup)). Run this in R from the repository root:
 
 ```r
 shiny::runApp("question_4_teal")

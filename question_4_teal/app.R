@@ -52,19 +52,25 @@ question_server <- function(id) {
       example_number(example_number() %% length(examples) + 1)
     )
 
-    # The question that the agent answers. Three things set it: the Ask
-    # button, the example button and a click on a value in the table.
+    # What the agent answers. Three things set it: the Ask button, the example
+    # button and a click on a value in the table. A question goes to the LLM.
+    # A click does not: the column and the value are known, so the agent
+    # filters directly. This works the same in every mode.
     asked <- shiny::reactiveVal(NULL)
-    ask <- function(question) {
+    ask <- function(question, column = NULL, value = NULL) {
       shiny::updateTextInput(session, "question", value = question)
-      asked(question)
+      asked(list(question = question, column = column, value = value))
     }
-    shiny::observeEvent(input$ask, asked(input$question))
+    shiny::observeEvent(input$ask, ask(input$question))
     shiny::observeEvent(input$ask_example, ask(examples[example_number()]))
 
     result <- shiny::reactive({
       shiny::req(!is.null(asked()))
-      agent$ask(asked())
+      if (is.null(asked()$column)) {
+        agent$ask(asked()$question)
+      } else {
+        agent$ask_value(asked()$column, asked()$value)
+      }
     })
 
     output$answer <- shiny::renderUI({
@@ -93,14 +99,18 @@ question_server <- function(id) {
       options = list(searching = FALSE)
     )
 
-    # A click on a value asks a new question about it. Python makes the
-    # question. A patient ID gives no question, so nothing happens.
+    # A click on a value shows a question about it and filters by that value.
+    # Python finds the column and makes the question text. A patient ID has
+    # no column, so nothing happens.
     shiny::observeEvent(input$table_cell_clicked, {
       cell <- input$table_cell_clicked
       shiny::req(length(cell) > 0, !is.null(cell$value))
-      question <- python_examples$follow_up_question(agent$ae, cell$value)
-      shiny::req(!is.null(question))
-      ask(question)
+      column <- python_examples$find_column(agent$ae, cell$value)
+      shiny::req(!is.null(column))
+      ask(
+        python_examples$follow_up_question(agent$ae, cell$value),
+        column = column, value = cell$value
+      )
     })
   })
 }

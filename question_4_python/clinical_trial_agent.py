@@ -457,7 +457,22 @@ class ClinicalTrialDataAgent:
         message says what is missing. This is different from 0 patients.
         With two conditions, severity holds the extra AESEV value.
         """
-        conditions = parse_answer(self.llm(question))
+        return self.run(parse_answer(self.llm(question)))
+
+    def ask_value(self, target_column, filter_value):
+        """Answer for one known value, without an LLM.
+
+        The teal app uses it when someone clicks a value in the table. The
+        result has the same form as the result of ask().
+        """
+        return self.run([{
+            "target_column": target_column,
+            "filter_value": filter_value,
+            "message": None,
+        }])
+
+    def run(self, conditions):
+        """Check the conditions and count the patients (steps 2 and 3)."""
         # Put the severity last, so the main condition is always the first.
         conditions.sort(key=lambda c: c["target_column"] == "AESEV")
         answer = conditions[0]

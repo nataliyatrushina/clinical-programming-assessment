@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import pytest
 
-from ask_question import EXAMPLES, follow_up_question
+from ask_question import EXAMPLES, find_column, follow_up_question
 from clinical_trial_agent import (
     EVERYDAY_WORDS,
     OLLAMA_FORMAT,
@@ -391,3 +391,38 @@ def test_follow_up_question_works_for_every_value(ae, agent):
 def test_follow_up_question_ignores_other_values(ae):
     assert follow_up_question(ae, ae["USUBJID"].iloc[0]) is None
     assert follow_up_question(ae, "NOT IN THE DATA") is None
+
+
+# A known value without an LLM (a click in the teal app)
+
+def failing_llm(question):
+    raise AssertionError("the LLM must not be used")
+
+
+@pytest.mark.parametrize("column", ["AESEV", "AETERM", "AESOC"])
+def test_ask_value_needs_no_llm_and_matches_the_data(ae, column):
+    agent = ClinicalTrialDataAgent(ae, llm=failing_llm)
+    for value in ae[column].dropna().unique():
+        result = agent.ask_value(column, value)
+        expected = filter_subjects(ae, column, value)
+        assert result["filter"] == f"{column} = {value}"
+        assert result["count"] == expected["count"]
+        assert result["subjects"] == expected["subjects"]
+        assert result["severity"] is None and result["message"] is None
+
+
+def test_ask_value_has_the_same_result_as_ask(ae):
+    agent = ClinicalTrialDataAgent(ae)  # the mock
+    assert agent.ask_value("AETERM", "HEADACHE") == agent.ask("Who had headache?")
+
+
+def test_ask_value_with_a_value_not_in_the_data_gives_a_message(ae):
+    agent = ClinicalTrialDataAgent(ae, llm=failing_llm)
+    assert agent.ask_value("AETERM", "NECK PAIN")["message"] == UNKNOWN_WORD
+
+
+def test_find_column(ae):
+    assert find_column(ae, "MILD") == "AESEV"
+    assert find_column(ae, "HEADACHE") == "AETERM"
+    assert find_column(ae, "CARDIAC DISORDERS") == "AESOC"
+    assert find_column(ae, ae["USUBJID"].iloc[0]) is None
