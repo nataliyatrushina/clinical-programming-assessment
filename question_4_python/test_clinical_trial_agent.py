@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import pytest
 
-from ask_question import EXAMPLES
+from ask_question import EXAMPLES, follow_up_question
 from clinical_trial_agent import (
     EVERYDAY_WORDS,
     OLLAMA_FORMAT,
@@ -375,3 +375,19 @@ def test_two_real_values_are_counted_not_rejected(ae):
     result = ClinicalTrialDataAgent(ae, llm=lambda question: answer).ask("x")
     assert result["message"] is None
     assert result["count"] == filter_subjects(ae, "AETERM", "NAUSEA", "SEVERE")["count"]
+
+
+# Follow-up questions from a clicked value (used by the teal app)
+
+def test_follow_up_question_works_for_every_value(ae, agent):
+    for column in ("AESEV", "AETERM", "AESOC"):
+        for value in ae[column].dropna().unique():
+            result = agent.ask(follow_up_question(ae, value))
+            assert result["target_column"] == column, value
+            assert result["filter_value"].lower() == value.lower(), value
+            assert result["count"] == filter_subjects(ae, column, value)["count"]
+
+
+def test_follow_up_question_ignores_other_values(ae):
+    assert follow_up_question(ae, ae["USUBJID"].iloc[0]) is None
+    assert follow_up_question(ae, "NOT IN THE DATA") is None

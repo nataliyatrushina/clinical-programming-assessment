@@ -21,6 +21,21 @@ EXAMPLES = [
 ]
 
 
+def follow_up_question(ae, value):
+    """Make a question from one value of the data, for example HEADACHE.
+
+    The app uses it when someone clicks a value in the table. A value that
+    is not a severity, a side effect or a body system (for example a patient
+    ID) gives None.
+    """
+    for column in ("AESEV", "AETERM", "AESOC"):
+        if value in set(ae[column].dropna()):
+            if column == "AESEV":
+                return f"Who had {value.lower()} adverse events?"
+            return f"Who had {value.lower()}?"
+    return None
+
+
 def main():
     agent = ClinicalTrialDataAgent(load_data())
     example = None

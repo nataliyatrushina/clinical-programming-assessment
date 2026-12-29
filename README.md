@@ -23,7 +23,7 @@ This repository contains R programs that map raw disposition data to SDTM, deriv
 | [2 · ADaM subject data](question_2_adam/create_adsl.R) | Start with demographics (DM) and use VS, EX, DS and AE from `pharmaversesdtm` to derive analysis variables with `admiral`. | ADSL dataset with one row per subject |
 | [3 · Safety table](question_3_tlg/01_create_ae_summary_table.R), separate scripts for the table and figures| Summarise treatment-emergent adverse events by actual treatment and overall with `gtsummary`. | `ae_summary_table.html` |
 | [3 · Safety figures](question_3_tlg/02_create_visualizations.R) | Plot severity by treatment and the ten most frequent adverse event terms with 95% confidence intervals using `ggplot2`. | `ae_severity_by_treatment.png`, `ae_top10_incidence.png` |
-| [4 · Python bonus, optional](question_4_python/clinical_trial_agent.py) | Turn a free-text question about adverse events into a pandas filter, currently with a mock LLM. | Number of matching patients and their IDs |
+| [4 · Python bonus, optional](question_4_python/clinical_trial_agent.py) | Turn a free-text question about adverse events into a pandas filter, with a mock LLM (default) or a local model with Ollama. | Number of matching patients and their IDs |
 | [4 · teal app, optional](question_4_teal/app.R) | Ask the Python agent questions in a small `teal` app. | Number of patients, the filter and the matching rows |
 
 The R questions are independent of each other. The review is described in [validation/notes.md](validation/notes.md).
@@ -132,7 +132,7 @@ The plot of patients by worst severity ([script](validation/05_worst_severity_pl
 
 An agent answers free-text questions about adverse events. It returns the number of matching patients and their IDs.
 
-**How it works:** question → mock LLM → JSON → check → pandas filter → number of patients and IDs
+**How it works:** question → LLM (mock, or a local model with Ollama) → JSON → check → pandas filter → number of patients and IDs
 
 **Example:** "Who had a mild headache?" gives 12 patients. Both conditions must be true for the same event.
 
@@ -156,9 +156,44 @@ python question_4_python\ask_question.py   # your own question
 python -m pytest question_4_python         # tests
 ```
 
+The mock is the default. It needs no setup, and the tests never need Ollama.
+
+### Question 4: local model with Ollama
+
+A real local model can answer instead of the mock. The model only turns the question into a filter. Pandas does the counting, and the model never sees patient rows.
+
+Setup: install [Ollama](https://ollama.com), start it, and pull a model. The default is `phi4-mini`.
+
+```powershell
+ollama pull phi4-mini
+$env:AGENT_MODE = "ollama"            # "mock" is the default
+python question_4_python\ask_question.py
+
+# Another model:
+ollama pull qwen3:8b
+$env:OLLAMA_MODEL = "qwen3:8b"
+python question_4_python\evaluate_questions.py ollama
+```
+
+How it works:
+
+- **Task text:** a fixed text (system prompt) has the columns and all real values of `AESEV`, `AETERM` and `AESOC`. The question is sent as the user message. Temperature is 0 and the context size is 8192.
+- **Answer format:** the model fills fixed fields (`severity`, `side_effect`, `body_system`, `message`). The code turns them into the same JSON as the mock.
+- **Checks:** the old checks still apply. A value that is not in the data gives a message, not "0 patients". If Ollama is not running, a clear message is shown.
+
+`evaluate_questions.py` asks 22 questions and compares the counts with the data. The last run:
+
+| LLM | Correct | Wrong number shown |
+|---|---|---|
+| mock | 22/22 | 0 |
+| `qwen3:8b` | 20/22 | 2 |
+| `phi4-mini` | 18/22 | 4 |
+
+The mock was written while looking at these questions, so its score is not a fair test. A small model can still pick a real but wrong value, for example `PAIN IN EXTREMITY` for "neck pain". Always check the filter in the answer.
+
 ### Question 4: teal app
 
-The app shows the answer and the matching rows. It needs the Python setup above and the R packages (see [Setup](#setup)). Run this in R from the repository root:
+The app shows the answer and the matching rows. "Next example" goes through the example questions one by one, and "Ask this example" asks the one that is shown. A click on a severity, side effect or body system in the table asks a new question about that value. It needs the Python setup above and the R packages (see [Setup](#setup)). Run this in R from the repository root:
 
 ```r
 shiny::runApp("question_4_teal")
@@ -168,8 +203,9 @@ shiny::runApp("question_4_teal")
 
 - The mock uses a word list. It is not a real language model.
 - An unclear question gets a message, not a guess. The mock can still overlook words that it does not know, so check the filter in the answer.
+- Neither the mock nor the local models handle spelling mistakes, for example "sever" for "severe".
 - The input file `adae.csv` is an export of `pharmaversesdtm::ae`.
-- The planned next step is a local language model, for example with Ollama.
+- The local models are small. Their wrong answers are different from the mock's. A bigger model or a spelling check could be the next step.
 
 ## Setup
 

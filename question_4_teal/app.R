@@ -27,7 +27,10 @@ question_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(
     shiny::h2("Ask a question about adverse events"),
-    shiny::textOutput(ns("example")),
+    shiny::p(shiny::strong("Example: "), shiny::textOutput(ns("example"), inline = TRUE)),
+    shiny::actionButton(ns("next_example"), "Next example"),
+    shiny::actionButton(ns("ask_example"), "Ask this example"),
+    shiny::br(),
     shiny::br(),
     shiny::textInput(ns("question"), "Your question", width = "100%"),
     shiny::actionButton(ns("ask"), "Ask"),
@@ -40,13 +43,29 @@ question_ui <- function(id) {
 
 question_server <- function(id) {
   shiny::moduleServer(id, function(input, output, session) {
-    # One random example from the Python list
-    output$example <- shiny::renderText(
-      paste("Example:", sample(python_examples$EXAMPLES, 1))
+    # The examples from the Python list, one after the other
+    examples <- as.character(unlist(python_examples$EXAMPLES))
+    example_number <- shiny::reactiveVal(1)
+    output$example <- shiny::renderText(examples[example_number()])
+    shiny::observeEvent(
+      input$next_example,
+      example_number(example_number() %% length(examples) + 1)
     )
 
-    # Ask the agent only when the button is clicked
-    result <- shiny::eventReactive(input$ask, agent$ask(input$question))
+    # The question that the agent answers. Three things set it: the Ask
+    # button, the example button and a click on a value in the table.
+    asked <- shiny::reactiveVal(NULL)
+    ask <- function(question) {
+      shiny::updateTextInput(session, "question", value = question)
+      asked(question)
+    }
+    shiny::observeEvent(input$ask, asked(input$question))
+    shiny::observeEvent(input$ask_example, ask(examples[example_number()]))
+
+    result <- shiny::reactive({
+      shiny::req(!is.null(asked()))
+      agent$ask(asked())
+    })
 
     output$answer <- shiny::renderUI({
       if (!is.null(result()$message)) {
@@ -54,7 +73,11 @@ question_server <- function(id) {
       } else {
         shiny::tagList(
           shiny::p(shiny::strong("Patients: "), result()$count),
-          shiny::p(shiny::strong("Filter: "), result()$filter)
+          shiny::p(shiny::strong("Filter: "), result()$filter),
+          shiny::p(
+            shiny::em("Click a severity, side effect or body system in the",
+                      "table to ask about it.")
+          )
         )
       }
     })
@@ -66,8 +89,19 @@ question_server <- function(id) {
     })
     # No search box: it would be a second filter
     output$table <- DT::renderDT(
-      rows(), rownames = FALSE, options = list(searching = FALSE)
+      rows(), rownames = FALSE, selection = "none",
+      options = list(searching = FALSE)
     )
+
+    # A click on a value asks a new question about it. Python makes the
+    # question. A patient ID gives no question, so nothing happens.
+    shiny::observeEvent(input$table_cell_clicked, {
+      cell <- input$table_cell_clicked
+      shiny::req(length(cell) > 0, !is.null(cell$value))
+      question <- python_examples$follow_up_question(agent$ae, cell$value)
+      shiny::req(!is.null(question))
+      ask(question)
+    })
   })
 }
 

@@ -30,6 +30,45 @@ shiny::testServer(question_server, {
     session$setInputs(question = python_examples$EXAMPLES[i], ask = 2 + i)
     stopifnot(setequal(rows()$USUBJID, result()$subjects))
   }
+
+  # The example button goes through all examples and then starts again
+  n <- length(python_examples$EXAMPLES)
+  first <- output$example
+  seen <- first
+  for (i in seq_len(n - 1)) {
+    session$setInputs(next_example = i)
+    seen <- c(seen, output$example)
+  }
+  stopifnot(
+    setequal(seen, python_examples$EXAMPLES),
+    length(unique(seen)) == n
+  )
+  session$setInputs(next_example = n)
+  stopifnot(identical(output$example, first))
+
+  # "Ask this example" answers the example that is shown
+  session$setInputs(ask_example = 1)
+  stopifnot(identical(result()$subjects, agent$ask(first)$subjects))
+
+  # A click on a value in the table asks a new question about it
+  session$setInputs(
+    table_cell_clicked = list(row = 1, col = 2, value = "HEADACHE")
+  )
+  stopifnot(result()$filter == "AETERM = HEADACHE", result()$count == 16)
+  session$setInputs(
+    table_cell_clicked = list(row = 1, col = 1, value = "MILD")
+  )
+  stopifnot(result()$filter == "AESEV = MILD", result()$count == 191)
+  session$setInputs(
+    table_cell_clicked = list(row = 1, col = 3, value = "CARDIAC DISORDERS")
+  )
+  stopifnot(result()$filter == "AESOC = CARDIAC DISORDERS", result()$count == 44)
+
+  # A click on a patient ID does nothing
+  session$setInputs(
+    table_cell_clicked = list(row = 1, col = 0, value = rows()$USUBJID[1])
+  )
+  stopifnot(result()$filter == "AESOC = CARDIAC DISORDERS")
 })
 
 cat("All app tests passed.\n")
