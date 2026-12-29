@@ -175,6 +175,8 @@ $env:OLLAMA_MODEL = "qwen3:8b"
 python question_4_python\evaluate_questions.py ollama
 ```
 
+Without Ollama, only the mock works. It is the default, and the tests and the examples need nothing else. Ollama must be installed on the computer that runs the code, and it needs at least one model (`ollama pull phi4-mini`). The app lists only the models that this Ollama has. It does not search other computers. To use an Ollama on another computer, set `OLLAMA_HOST` before you start (in a new R session for the app), for example `$env:OLLAMA_HOST = "http://other-pc:11434"`. This setup was not tested.
+
 How it works:
 
 - **Task text:** a fixed text (system prompt) has the columns and all real values of `AESEV`, `AETERM` and `AESOC`. The question is sent as the user message. Temperature is 0 and the context size is 8192.
